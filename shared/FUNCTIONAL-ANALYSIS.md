@@ -67,11 +67,11 @@ As a <actor>, I want <capability> so that <benefit>.
 ## 12. Slices and task breakdown
 <Cut the work into vertical slices of observable behaviour (see shared/SLICES-AND-WORKTREES.md). Each slice has one branch and one worktree, and one or more tasks.>
 
-| Slice | Task | Owner skill | Depends on | Covers |
+| Slice | Task | Owner agent | Depends on | Covers |
 |---|---|---|---|---|
-| S-0 Shared contract | T-1 Define API contract + DB schema | senior-backend-engineer | — | FR-1, US-1 |
-| S-1 Log a meal from text | T-2 Screens for US-1 | senior-frontend-engineer | S-0 contract | US-1 |
-| S-2 Delivery | T-3 Dockerize + CI pipeline | senior-devops-engineer | — | NFR-4 |
+| S-0 Shared contract | T-1 Define API contract + DB schema | backend-engineer | — | FR-1, US-1 |
+| S-1 Log a meal from text | T-2 Screens for US-1 | frontend-engineer | S-0 contract | US-1 |
+| S-2 Delivery | T-3 Dockerize + CI pipeline | devops-engineer | — | NFR-4 |
 
 ## 13. Risks, assumptions, open questions
 <Each open question has an owner (usually the user) and blocks a listed task until it is answered.>
@@ -84,7 +84,7 @@ Send one brief for each task, or for each group of tasks owned by one engineer. 
 ```markdown
 # Brief T-N – <title>  (analysis: docs/analysis/NNNN-<slug>.md)
 
-- **Owner skill:** senior-backend-engineer | senior-frontend-engineer | senior-devops-engineer | <other>
+- **Owner agent:** backend-engineer | frontend-engineer | devops-engineer | <other>
 - **Slice, branch and worktree:** S-N, `slice/NNNN-<slug>`, `../<repo>-worktrees/NNNN-<slug>` (work only here)
 - **Goal:** <one sentence in product terms>
 - **Covers:** US-…, FR-…, NFR-…  (read these sections of the analysis)
@@ -104,6 +104,6 @@ Send one brief for each task, or for each group of tasks owned by one engineer. 
 
 ## Done when
 - Every listed acceptance criterion is met and tested.
-- The skill's quality gate passes.
+- The agent's quality gate passes.
 - A hand-off has been made to the orchestrator review, with the change left uncommitted.
 ```

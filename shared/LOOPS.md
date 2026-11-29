@@ -1,10 +1,10 @@
 # Loops
 
-A **loop** is one try-verify cycle inside a phase. Every loop is **bounded**: two attempts per phase and per slice, then the team stops and escalates. This file is shared by every skill.
+A **loop** is one try-verify cycle inside a phase. Every loop is **bounded**: two attempts per phase and per slice, then the team stops and escalates. This file is shared by every agent.
 
 ## The cycle
 
-After each phase (test-first implementation, optimization, refactor, security), the code-quality-engineer verifies tests, diff coverage, lint, types, and that phase's security controls (see [RATCHET.md](RATCHET.md)). The verification is **green** or **red**.
+After each phase (test-first implementation, optimization, refactor, security), the qa verifies tests, diff coverage, lint, types, and that phase's security controls (see [RATCHET.md](RATCHET.md)). The verification is **green** or **red**.
 
 1. **Attempt 1:** on red, diagnose the cause, fix it, and verify again.
 2. **Attempt 2:** on red again, take a **different approach**, and verify again.

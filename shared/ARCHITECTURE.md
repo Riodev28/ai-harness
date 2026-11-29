@@ -1,10 +1,10 @@
 # Architecture
 
-This file is shared by every engineering skill: senior-backend-engineer, senior-frontend-engineer, senior-devops-engineer, code-quality-engineer and orchestrator. Read it before you design a new product, a new app, a new service or a major new subsystem. Also read it whenever you review whether code respects the chosen architecture.
+This file is shared by every agent: backend-engineer, frontend-engineer, devops-engineer, qa and orchestrator. Read it before you design a new product, a new app, a new service or a major new subsystem. Also read it whenever you review whether code respects the chosen architecture.
 
 ## No architecture is mandatory
 
-Clean architecture is **one option in the catalogs below, not a default.** Every product chooses its architecture, per layer, through the [grill-me](../skills/grill-me/SKILL.md) skill, and the choice is recorded in an ADR. Once chosen, the architecture is binding: the engineers build to it and the reviewers check against it.
+Clean architecture is **one option in the catalogs below, not a default.** Every product chooses its architecture, per layer, through the [software-architect](../agents/software-architect.md) agent, and the choice is recorded in an ADR. Once chosen, the architecture is binding: the engineers build to it and the reviewers check against it.
 
 Some styles come with rules that the ADR then makes mandatory for that product. Clean / Onion and Hexagonal, for example, bring the dependency rule.
 
@@ -29,7 +29,7 @@ Apply this section only when the ADR chose one of these styles.
 The architecture is the user's decision. Make it once per product, or once per major subsystem:
 
 1. **Check for an existing decision.** Look for `docs/adr/` (an `0001-architecture.md` or similar) or an architecture section in the design doc. If a decision is already recorded, follow it, and don't ask again.
-2. **If none exists, invoke the `grill-me` skill before writing any code.** It interviews the user about the product's real forces, narrows the catalogs below to a recommendation, and gets an explicit choice. Run it separately for each layer the product has (backend, frontend, mobile).
+2. **If none exists, the orchestrator dispatches the `software-architect` before any code is written.** It interviews the user about the product's real forces, narrows the catalogs below to a recommendation, and gets an explicit choice. Run it separately for each layer the product has (backend, frontend, mobile).
 3. **The user's choice wins,** even when it differs from the recommendation. "Keep it simple, no layered architecture" is a valid choice.
 4. **Record the decision as an ADR** at `docs/adr/NNNN-architecture.md`. It holds the context, the options considered, the decision, and its consequences. Include the folder or module layout that the decision implies, and the rules the style makes mandatory.
 

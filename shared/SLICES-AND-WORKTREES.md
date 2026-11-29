@@ -1,6 +1,6 @@
 # Slices and worktrees
 
-This file is shared by every engineering skill. The orchestrator slices the work. The engineers each build one slice in its own git worktree. The code-quality-engineer reviews slice by slice.
+This file is shared by every agent. The orchestrator slices the work. The engineers each build one slice in its own git worktree. The qa reviews slice by slice.
 
 ## Vertical slices
 
@@ -42,7 +42,7 @@ Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 2. **Brief.** The orchestrator sends a brief that names the slice, its branch and its worktree path.
 3. **Create.** The user creates the worktree (see above).
 4. **Build.** The engineer builds the slice in the worktree, test-first, and applies the ratchet rules.
-5. **Verify.** CI runs on the slice's branch (when the repository has CI). The code-quality-engineer reviews the slice's diff.
+5. **Verify.** CI runs on the slice's branch (when the repository has CI). The qa reviews the slice's diff.
 6. **Sign off.** The orchestrator checks the slice against the analysis and writes the change record, one record per slice.
 7. **Integrate.** The user reviews, commits and merges the slice, in dependency order, then removes the worktree.
 

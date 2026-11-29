@@ -40,7 +40,7 @@ One record per reviewed change, at `docs/changes/NNNN-<short-slug>.md`. `NNNN` i
 ## Verification
 <Exact commands run by the orchestrator and their results (build, lint, type check, tests, manual exercise).>
 
-## Quality review (code-quality-engineer)
+## Quality review (qa)
 <The code-quality report(s) for this change, pasted as delivered: verdict, refactors applied, findings, playbook updates.>
 
 ## Review rounds

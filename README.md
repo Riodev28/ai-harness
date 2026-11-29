@@ -1,6 +1,6 @@
 # AI harness template
 
-A team of Claude Code skills that works like an engineering team, plus the shared standards they read.
+A team of Claude Code subagents, led by an orchestrator, that works like an engineering team, plus the shared standards they read.
 
 ## How the team works
 
@@ -11,7 +11,7 @@ flowchart TD
     subgraph before [Before any code]
         TL1[orchestrator<br/>functional analysis<br/>docs/analysis/]
         GM{ADR records the<br/>architecture?}
-        GR[grill-me<br/>interviews you, picks a style<br/>docs/adr/NNNN-architecture.md]
+        GR[software-architect<br/>interviews you, picks a style<br/>docs/adr/NNNN-architecture.md]
         SL[orchestrator cuts vertical slices<br/>shared contract first<br/>one brief per slice]
         WT[You create one git worktree<br/>and branch per slice<br/>git worktree add ...]
         TL1 --> GM
@@ -22,7 +22,7 @@ flowchart TD
     WT --> ENG
 
     subgraph build [Build: one slice per worktree, in parallel when independent]
-        ENG[senior-backend / frontend / devops engineer<br/>works only in its slice worktree<br/>small steps, test-first<br/>reads QUALITY-PLAYBOOK + RATCHET]
+        ENG[backend / frontend / devops engineer<br/>works only in its slice worktree<br/>small steps, test-first<br/>reads QUALITY-PLAYBOOK + RATCHET]
     end
 
     ENG --> CI
@@ -35,7 +35,7 @@ flowchart TD
     CI -- green --> CQ
 
     subgraph gate [Quality gate]
-        CQ[code-quality-engineer<br/>reviews one slice at a time<br/>reads CI result, runs lint set<br/>refactors without changing behaviour]
+        CQ[qa<br/>reviews one slice at a time<br/>reads CI result, runs lint set<br/>refactors without changing behaviour]
         PB[(QUALITY-PLAYBOOK<br/>+ new lint rules)]
         CQ -- every finding becomes a lesson --> PB
     end
@@ -53,11 +53,12 @@ flowchart TD
     PB -. read before implementing .-> ENG
 ```
 
-Every change goes engineer → code-quality-engineer → orchestrator → you. You own git history: the skills never commit or push.
+Every change goes engineer → qa → orchestrator → you. You own git history: the agents never commit or push.
 
 ## What's inside
 
-- `skills/` holds the roles: `orchestrator`, `senior-backend-engineer`, `senior-frontend-engineer`, `senior-devops-engineer`, `code-quality-engineer`, `grill-me` (picks the architecture with you), `llm-judge` (grades LLM and agent outputs against a rubric) and `response-mode` (Concise by default, Explanatory when you ask for detail).
+- `agents/` holds the 15 subagents: `orchestrator` (entry point), `spec-writer`, `impact-planner`, `software-architect`, `backend-engineer`, `frontend-engineer`, `qa`, `judge`, `optimizer`, `refactorer`, `security-reviewer`, `pentester`, `doc-writer`, `devops-engineer` and `legacy-onboarder`.
+- `skills/` holds `response-mode` (Concise by default, Explanatory when you ask for detail).
 - `shared/` holds the standards every role reads: architecture, principles, design patterns, data structures, system design, the quality playbook, the post-push ratchet rules, and how work is cut into slices and worktrees.
 
 Links between files are relative, so the repository works wherever you clone it.
@@ -72,40 +73,32 @@ You need [Claude Code](https://claude.com/claude-code) and git.
    git clone https://github.com/Riodev28/ai-harness ~/claude-harness
    ```
 
-2. Link the skills and the shared docs into Claude Code's folder. The skills reach the shared docs through `../../shared/`, so `shared` must sit next to `skills`:
+2. Run `~/claude-harness/install.sh` to link everything for your user, or `~/claude-harness/install.sh /path/to/project` for one project only. It also removes links left by older layouts. To use the agents in one project only, pass that project's path.
 
-   ```bash
-   mkdir -p ~/.claude/skills
-   for skill in ~/claude-harness/skills/*/; do
-     ln -sfn "$skill" ~/.claude/skills/"$(basename "$skill")"
-   done
-   ln -sfn ~/claude-harness/shared ~/.claude/shared
-   ```
+   The agents reach the shared docs through `../shared/`, so `shared` must sit next to `agents` and `skills`; the script links all three.
 
-   To use the skills in one project only, link both into that project's `.claude/` instead.
-
-3. Restart Claude Code, then check that the eight skills appear.
+3. Restart Claude Code, then run `/agents` to check that the 15 agents appear.
+4. Install the outside libraries the agents use, listed in `shared/EXTERNAL-SKILLS.md`: superpowers and impeccable are required, taste-skill and ecc are optional.
 
 ## Use
 
-- Ask for a feature and invoke the `orchestrator` skill first. It writes the functional analysis and briefs the engineers.
-- With no architecture decision yet, the engineers invoke `grill-me`, which interviews you and records an ADR.
-- You can also run a skill directly, for example `/code-quality-engineer`.
+- Start every session as the orchestrator, from the project root: `claude --agent orchestrator`. It has to be the main session, because a subagent cannot launch other agents.
+- It dispatches the other agents itself. When no ADR records the architecture, it dispatches `software-architect` and relays that agent's questions to you one at a time.
 
 ## Getting started in a project
 
 1. Open Claude Code in the project's root folder, not in a worktree.
-2. Invoke `orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and proposes a branch.
-3. **G1:** approve the functional analysis. If no ADR records the architecture, `grill-me` runs first.
+2. Start `claude --agent orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and proposes a branch.
+3. **G1:** approve the functional analysis. If no ADR records the architecture, `software-architect` runs first.
 4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here the engineers work test-first in their own worktree.
 5. **G3:** review the delivery, then commit and push yourself. The orchestrator proposes the commit message.
 6. Close the slice: remove its worktree and branch.
 
-A new session keeps no memory. It resumes from the repository: `docs/analysis/`, `docs/changes/`, the ledger in `docs/ledger/`, and the git state. Before you exit, ask the agent to save the slice's state in the ledger.
+A new session keeps no memory. It resumes from the repository: `docs/analysis/`, `docs/changes/`, the ledger in `docs/ledger/`, and the git state. Before you exit, ask the orchestrator to save the slice's state in the ledger.
 
 ## Gates, loops and the ledger
 
-- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the advisory `llm-judge`.
+- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the advisory `judge`.
 - `shared/LOOPS.md`: at most two attempts per phase, then an escalation report. A test is never weakened to pass.
 - `shared/SLICES-AND-WORKTREES.md`: parallel slices (at most 3 waiting for your push), the ledger, and the commit message format.
 - `shared/MODERN-WEB-GUIDANCE.md`: how the frontend role uses the modern-web-guidance skill.
@@ -123,4 +116,4 @@ Symlinked skills pick up the changes.
 ## House rules
 
 - You own git history. The skills may run read-only git, and never commit or push for you.
-- After each push, the rules in `shared/RATCHET.md` apply: at least 80% coverage, linter rules written by the code-quality-engineer, and formatting only the diff. If the repository has CI, put them in CI.
+- After each push, the rules in `shared/RATCHET.md` apply: at least 80% coverage, linter rules written by the qa, and formatting only the diff. If the repository has CI, put them in CI.

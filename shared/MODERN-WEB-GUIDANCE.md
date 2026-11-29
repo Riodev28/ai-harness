@@ -1,6 +1,6 @@
 # Modern web guidance
 
-The frontend engineer and the code-quality-engineer consult the **modern-web-guidance** skill (expert guides plus Baseline compatibility data for Chrome, Firefox and Edge) before they write or review client-side HTML, CSS or JavaScript.
+The frontend engineer and the qa consult the **modern-web-guidance** skill (expert guides plus Baseline compatibility data for Chrome, Firefox and Edge) before they write or review client-side HTML, CSS or JavaScript.
 
 ## What it covers
 

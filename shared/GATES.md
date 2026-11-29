@@ -1,6 +1,6 @@
 # Gates
 
-A **gate** is a point where the user decides. The team stops, presents an artifact, and waits for an explicit approval. This file is shared by every skill. The orchestrator runs the gates, and nobody else may approve one.
+A **gate** is a point where the user decides. The team stops, presents an artifact, and waits for an explicit approval. This file is shared by every agent. The orchestrator runs the gates, and nobody else may approve one.
 
 Every approval is explicit and is recorded in the ledger (see [SLICES-AND-WORKTREES.md](SLICES-AND-WORKTREES.md)) with the user's name. Silence is not approval.
 
@@ -11,7 +11,7 @@ Every approval is explicit and is recorded in the ledger (see [SLICES-AND-WORKTR
 | **G1 Spec** | The functional analysis: scope, acceptance criteria in Given/When/Then, open questions | Whether the scope is right | orchestrator |
 | **G2 Plan** | Files to touch, impact map (calls, database, APIs, jobs, external systems), risks, rollback, and the high-risk points below | Whether the plan may start. Approving it authorizes editing the listed files | orchestrator |
 | **G3 Delivery** | Summary, tests run and pending, ratchet result, diff coverage, proposed commit message | Whether the slice is accepted. The user then commits and pushes. **Never skipped** | orchestrator |
-| **G4 Legacy refactor** | A proposal for existing code the agents did not write: at most 1 script or 3 files, with the impact and characterization tests | Approve (work on a `refactor/` branch) or reject (it goes to the backlog) | code-quality-engineer |
+| **G4 Legacy refactor** | A proposal for existing code the agents did not write: at most 1 script or 3 files, with the impact and characterization tests | Approve (work on a `refactor/` branch) or reject (it goes to the backlog) | qa |
 
 ## Fast-track
 
@@ -36,7 +36,7 @@ These need their own approval. Approving the plan in general does not cover them
 
 ## Judge recommendation
 
-Before G1, G2 and G3, the [llm-judge](../skills/llm-judge/SKILL.md) skill scores the spec, plan or diff against a versioned rubric.
+Before G1, G2 and G3, the [judge](../agents/judge.md) agent scores the spec, plan or diff against a versioned rubric.
 
 - **Deterministic checks run first** (tests, coverage, ratchet). The judge assesses only what code cannot check.
 - **The judge is advisory.** It recommends `pass` or `revise` and never approves, rejects or blocks a gate. When the user proceeds past a `revise`, the orchestrator notes it in the ledger.

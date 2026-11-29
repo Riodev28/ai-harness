@@ -1,5 +1,6 @@
 ---
 name: response-mode
+model: haiku
 description: Sets how long and how detailed text answers are. Concise mode (the default) gives a quick answer that is still understandable. Explanatory mode gives a detailed explanation with the why. Use when the user asks for an explanation, detail, a walkthrough or the reasoning ("explain", "why", "walk me through", "in detail"), or asks for a short or quick answer ("tl;dr", "briefly", "short answer"), or asks to switch modes.
 ---
 

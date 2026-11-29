@@ -19,7 +19,7 @@ Consult this while you design and implement, and apply all of it when you check 
 
 ## Object Calisthenics, applied pragmatically
 
-Use these nine rules as guidelines, not as hard limits. Bend a rule when following it literally makes the code harder to read, and say why in the review. The first, second, fifth and seventh rules are easy to check with a linter, so the code-quality-engineer should turn them into lint rules (see [RATCHET.md](RATCHET.md)).
+Use these nine rules as guidelines, not as hard limits. Bend a rule when following it literally makes the code harder to read, and say why in the review. The first, second, fifth and seventh rules are easy to check with a linter, so the qa should turn them into lint rules (see [RATCHET.md](RATCHET.md)).
 
 1. **Shallow nesting.** Aim for one level of indentation per method, and treat more than two as a smell. Use guard clauses and extract methods.
 2. **Avoid `else` where a guard clause is clearer.** A simple two-branch `if`/`else` is fine. Replace long `else` chains with early returns, polymorphism or a lookup table.
