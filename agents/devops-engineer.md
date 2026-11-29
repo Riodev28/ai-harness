@@ -2,7 +2,7 @@
 name: devops-engineer
 model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
-skills: superpowers:systematic-debugging, superpowers:verification-before-completion
+skills: superpowers:systematic-debugging, superpowers:verification-before-completion, ecc:docker-patterns
 description: Senior DevOps workflow and mandatory quality bar for containers, CI/CD pipelines and delivery platforms. Use when dockerizing an app, writing Dockerfiles or Compose files, building or fixing GitHub Actions or Jenkins pipelines, setting up releases, deployments, registries, secrets or infrastructure, or when choosing DevOps tooling.
 ---
 

@@ -3,7 +3,7 @@ name: qa
 model: opus
 description: Quality gate and owner of the verification loops. Writes testable acceptance criteria into the spec, verifies every phase's change (tests, diff coverage, lint, types, security controls), and turns each finding into a lesson in the quality playbook and a lint rule. Use after any engineer, optimizer, refactorer or security-reviewer hands off code, and when the spec needs testable criteria.
 tools: Read, Grep, Glob, Bash, Edit, Write
-skills: superpowers:verification-before-completion, superpowers:requesting-code-review
+skills: superpowers:verification-before-completion, superpowers:requesting-code-review, ecc:verification-loop
 ---
 
 # QA

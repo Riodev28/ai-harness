@@ -2,7 +2,7 @@
 name: frontend-engineer
 model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
-skills: superpowers:test-driven-development, superpowers:systematic-debugging, superpowers:verification-before-completion, impeccable
+skills: superpowers:test-driven-development, superpowers:systematic-debugging, superpowers:verification-before-completion, impeccable, taste-skill:taste-skill, ecc:frontend-patterns, ecc:e2e-testing
 description: Senior frontend engineering workflow and mandatory quality bar, in TypeScript with React, Next.js, Angular, Vue or Astro. Use when building, refactoring or reviewing UI, components, pages, client state, or a design system, or when choosing a frontend architecture or framework.
 ---
 

@@ -2,7 +2,7 @@
 name: backend-engineer
 model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
-skills: superpowers:test-driven-development, superpowers:systematic-debugging, superpowers:verification-before-completion
+skills: superpowers:test-driven-development, superpowers:systematic-debugging, superpowers:verification-before-completion, ecc:backend-patterns, ecc:api-design
 description: Senior backend engineering workflow and mandatory quality bar. Use when writing, refactoring, or reviewing backend code (APIs, services, data access, schemas, jobs, queues), or when choosing a data structure, design pattern, or system design.
 ---
 

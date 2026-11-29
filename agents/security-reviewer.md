@@ -3,6 +3,7 @@ name: security-reviewer
 model: opus
 description: Static security review of a change: OWASP Top 10, GDPR/privacy, SAST, secrets and audit trails. Use after the build phase of any slice that touches input handling, auth, data, dependencies or configuration.
 tools: Read, Grep, Glob, Bash
+skills: ecc:security-review
 ---
 
 # Security Reviewer
