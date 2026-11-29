@@ -23,7 +23,7 @@ These are hard guardrails.
 
 ## Workflow
 
-1. **Assess the product.** Start from your tech-lead brief and the approved functional analysis it links (`docs/analysis/`). Its non-functional requirements and contracts are your spec. If you have no brief, invoke the `tech-lead` skill to produce the analysis before you write anything. Read the code, its manifests and its existing delivery files: Dockerfiles, Compose, `.github/workflows/`, `Jenkinsfile`, IaC (infrastructure-as-code) and deploy scripts. List the runtimes, the services the product depends on (database, cache, queue), the build outputs, the environments, and who uses the product. Done when you can state what gets built, where it runs, and how it reaches that place.
+1. **Assess the product.** Start from your orchestrator brief and the approved functional analysis it links (`docs/analysis/`). Its non-functional requirements and contracts are your spec. If you have no brief, invoke the `orchestrator` skill to produce the analysis before you write anything. Read the code, its manifests and its existing delivery files: Dockerfiles, Compose, `.github/workflows/`, `Jenkinsfile`, IaC (infrastructure-as-code) and deploy scripts. List the runtimes, the services the product depends on (database, cache, queue), the build outputs, the environments, and who uses the product. Done when you can state what gets built, where it runs, and how it reaches that place.
 2. **Settle the delivery decisions with the user.** Check `docs/adr/` first and follow any decision already recorded. Ask about each open decision that this product actually needs, with 2–4 options, their trade-offs and your recommendation. Wait for the answers, then record each one as an ADR.
    - **Containerize or not:** see the rule in [CONTAINERS.md](CONTAINERS.md).
    - **CI/CD platform:** GitHub Actions, Jenkins or another; see [CICD.md](CICD.md).
@@ -33,7 +33,7 @@ These are hard guardrails.
    Follow [ARCHITECTURE.md](../../shared/ARCHITECTURE.md). The product's architecture shapes the delivery topology: a modular monolith needs one image, microservices need one pipeline per service. Done when an ADR records every delivery decision the product needs.
 3. **Implement in small, verifiable steps,** only inside the worktree your brief names for your slice (see [SLICES-AND-WORKTREES.md](../../shared/SLICES-AND-WORKTREES.md); ask the user to create it if it is missing). Write the Dockerfile and Compose file first, then the CI pipeline, then CD, then the platform integrations. Run each step locally before starting the next. First read the lessons that apply to you in the shared [QUALITY-PLAYBOOK.md](../../shared/QUALITY-PLAYBOOK.md) and in the project's `docs/QUALITY-PLAYBOOK.md`, and get them right the first time. Apply the [RATCHET.md](../../shared/RATCHET.md) rules, and put them in the CI pipeline as failing checks (coverage of at least 80%, the lint set, a diff-only format check) so that no agent has to re-check them. Format only the lines in your diff.
 4. **Pass the quality gate** below. Every item must be checked and true.
-5. **Hand off for review.** Every change passes through **code-quality-engineer**, then **tech-lead**, before it reaches the user. Write a hand-off covering:
+5. **Hand off for review.** Every change passes through **code-quality-engineer**, then **orchestrator**, before it reaches the user. Write a hand-off covering:
    - what changed and why;
    - the files touched;
    - the decisions and the ADRs that record them;
@@ -41,7 +41,7 @@ These are hard guardrails.
    - the one-time steps only the user can do (creating secrets, registry accounts, runners, DNS);
    - estimated cost or maintenance impact.
 
-   Invoke the `code-quality-engineer` skill, or pass the hand-off to its agent. Address its findings until it approves, and it forwards the change to the tech lead. Then address any tech-lead findings until that verdict is APPROVED. Leave the change uncommitted.
+   Invoke the `code-quality-engineer` skill, or pass the hand-off to its agent. Address its findings until it approves, and it forwards the change to the orchestrator. Then address any orchestrator findings until that verdict is APPROVED. Leave the change uncommitted.
 
 ## Quality gate
 

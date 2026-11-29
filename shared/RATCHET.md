@@ -2,7 +2,7 @@
 
 These are the checks that every new feature must pass after it is pushed. The bar only moves up: a rule can be tightened, but never loosened to make a change pass.
 
-This file is shared by every engineering skill. The engineers read it before implementing. The code-quality-engineer enforces it, and the tech-lead confirms it before a change reaches the user.
+This file is shared by every engineering skill. The engineers read it before implementing. The code-quality-engineer enforces it, and the orchestrator confirms it before a change reaches the user.
 
 ## 1. Test coverage: at least 80% on every deployment
 

@@ -38,7 +38,7 @@ One record per reviewed change, at `docs/changes/NNNN-<short-slug>.md`. `NNNN` i
 <Decisions taken, patterns or data structures chosen and why, alternatives rejected. Link ADRs.>
 
 ## Verification
-<Exact commands run by the tech lead and their results (build, lint, type check, tests, manual exercise).>
+<Exact commands run by the orchestrator and their results (build, lint, type check, tests, manual exercise).>
 
 ## Quality review (code-quality-engineer)
 <The code-quality report(s) for this change, pasted as delivered: verdict, refactors applied, findings, playbook updates.>

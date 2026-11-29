@@ -1,6 +1,6 @@
 # Architecture
 
-This file is shared by every engineering skill: senior-backend-engineer, senior-frontend-engineer, senior-devops-engineer, code-quality-engineer and tech-lead. Read it before you design a new product, a new app, a new service or a major new subsystem. Also read it whenever you review whether code respects the chosen architecture.
+This file is shared by every engineering skill: senior-backend-engineer, senior-frontend-engineer, senior-devops-engineer, code-quality-engineer and orchestrator. Read it before you design a new product, a new app, a new service or a major new subsystem. Also read it whenever you review whether code respects the chosen architecture.
 
 ## No architecture is mandatory
 

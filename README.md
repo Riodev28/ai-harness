@@ -9,10 +9,10 @@ flowchart TD
     U([You: request a product or feature]) --> TL1
 
     subgraph before [Before any code]
-        TL1[tech-lead<br/>functional analysis<br/>docs/analysis/]
+        TL1[orchestrator<br/>functional analysis<br/>docs/analysis/]
         GM{ADR records the<br/>architecture?}
         GR[grill-me<br/>interviews you, picks a style<br/>docs/adr/NNNN-architecture.md]
-        SL[tech-lead cuts vertical slices<br/>shared contract first<br/>one brief per slice]
+        SL[orchestrator cuts vertical slices<br/>shared contract first<br/>one brief per slice]
         WT[You create one git worktree<br/>and branch per slice<br/>git worktree add ...]
         TL1 --> GM
         GM -- no --> GR --> GM
@@ -44,7 +44,7 @@ flowchart TD
     CQ -- APPROVED --> TL2
 
     subgraph signoff [Sign-off]
-        TL2[tech-lead<br/>checks slice against analysis, ADR and CI<br/>writes docs/changes/NNNN-slug.md per slice]
+        TL2[orchestrator<br/>checks slice against analysis, ADR and CI<br/>writes docs/changes/NNNN-slug.md per slice]
     end
 
     TL2 -- CHANGES REQUESTED --> ENG
@@ -53,11 +53,11 @@ flowchart TD
     PB -. read before implementing .-> ENG
 ```
 
-Every change goes engineer → code-quality-engineer → tech-lead → you. You own git history: the skills never commit or push.
+Every change goes engineer → code-quality-engineer → orchestrator → you. You own git history: the skills never commit or push.
 
 ## What's inside
 
-- `skills/` holds the roles: `tech-lead`, `senior-backend-engineer`, `senior-frontend-engineer`, `senior-devops-engineer`, `code-quality-engineer`, `grill-me` (picks the architecture with you) and `response-mode` (Concise by default, Explanatory when you ask for detail).
+- `skills/` holds the roles: `orchestrator`, `senior-backend-engineer`, `senior-frontend-engineer`, `senior-devops-engineer`, `code-quality-engineer`, `grill-me` (picks the architecture with you), `llm-judge` (grades LLM and agent outputs against a rubric) and `response-mode` (Concise by default, Explanatory when you ask for detail).
 - `shared/` holds the standards every role reads: architecture, principles, design patterns, data structures, system design, the quality playbook, the post-push ratchet rules, and how work is cut into slices and worktrees.
 
 Links between files are relative, so the repository works wherever you clone it.
@@ -84,13 +84,33 @@ You need [Claude Code](https://claude.com/claude-code) and git.
 
    To use the skills in one project only, link both into that project's `.claude/` instead.
 
-3. Restart Claude Code, then check that the seven skills appear.
+3. Restart Claude Code, then check that the eight skills appear.
 
 ## Use
 
-- Ask for a feature and invoke the `tech-lead` skill first. It writes the functional analysis and briefs the engineers.
+- Ask for a feature and invoke the `orchestrator` skill first. It writes the functional analysis and briefs the engineers.
 - With no architecture decision yet, the engineers invoke `grill-me`, which interviews you and records an ADR.
 - You can also run a skill directly, for example `/code-quality-engineer`.
+
+## Getting started in a project
+
+1. Open Claude Code in the project's root folder, not in a worktree.
+2. Invoke `orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and proposes a branch.
+3. **G1:** approve the functional analysis. If no ADR records the architecture, `grill-me` runs first.
+4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here the engineers work test-first in their own worktree.
+5. **G3:** review the delivery, then commit and push yourself. The orchestrator proposes the commit message.
+6. Close the slice: remove its worktree and branch.
+
+A new session keeps no memory. It resumes from the repository: `docs/analysis/`, `docs/changes/`, the ledger in `docs/ledger/`, and the git state. Before you exit, ask the agent to save the slice's state in the ledger.
+
+## Gates, loops and the ledger
+
+- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the advisory `llm-judge`.
+- `shared/LOOPS.md`: at most two attempts per phase, then an escalation report. A test is never weakened to pass.
+- `shared/SLICES-AND-WORKTREES.md`: parallel slices (at most 3 waiting for your push), the ledger, and the commit message format.
+- `shared/MODERN-WEB-GUIDANCE.md`: how the frontend role uses the modern-web-guidance skill.
+
+Third-party skills may help a phase, but the harness works without them. When one conflicts with the harness, the harness wins, and a skill that commits, pushes, merges, tags, deploys or changes remote state is not used.
 
 ## Update
 

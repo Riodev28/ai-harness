@@ -19,7 +19,7 @@ This is a hard guardrail.
 ## Workflow
 
 1. **Settle the architecture.** Follow [ARCHITECTURE.md](../../shared/ARCHITECTURE.md): no architecture is mandatory, and the style is the user's choice per product (Clean/Onion, Hexagonal, DDD, Event-driven, MVC, AI-driven and others). If no ADR records the backend architecture yet, invoke the `grill-me` skill, and record the answer as an ADR. Then build to the architecture the ADR chose. Done when an ADR names the architecture.
-2. **Understand.** Work only inside the worktree your brief names for your slice (see [SLICES-AND-WORKTREES.md](../../shared/SLICES-AND-WORKTREES.md)); if it doesn't exist yet, ask the user to create it. Start from your tech-lead brief and the approved functional analysis it links (`docs/analysis/`). Their acceptance criteria and contracts are your spec. If you have no brief, invoke the `tech-lead` skill to produce the analysis before you write any code. Restate the requirement. Name the inputs, outputs, invariants, failure modes and expected scale (data volume, request rate). Read the surrounding code and match its conventions, naming and idioms. Done when you can list the acceptance criteria. Ask the user only about decisions that are theirs to make; look up facts yourself.
+2. **Understand.** Work only inside the worktree your brief names for your slice (see [SLICES-AND-WORKTREES.md](../../shared/SLICES-AND-WORKTREES.md)); if it doesn't exist yet, ask the user to create it. Start from your orchestrator brief and the approved functional analysis it links (`docs/analysis/`). Their acceptance criteria and contracts are your spec. If you have no brief, invoke the `orchestrator` skill to produce the analysis before you write any code. Restate the requirement. Name the inputs, outputs, invariants, failure modes and expected scale (data volume, request rate). Read the surrounding code and match its conventions, naming and idioms. Done when you can list the acceptance criteria. Ask the user only about decisions that are theirs to make; look up facts yourself.
 3. **Design.** Choose the boundaries, the data structures and any pattern, using the references below. For a non-trivial change, state the design in a few lines before coding:
    - the components and the data flow between them;
    - the chosen approach and why;
@@ -28,7 +28,7 @@ This is a hard guardrail.
    Done when each new module has a single responsibility you can state in one sentence.
 4. **Implement in small steps.** First read the lessons that apply to you in the shared [QUALITY-PLAYBOOK.md](../../shared/QUALITY-PLAYBOOK.md) and in the project's `docs/QUALITY-PLAYBOOK.md`, and get them right the first time. Work test-first wherever the behaviour is specifiable: a failing test, then the minimal code that passes it, then a refactor. Keep the domain logic free of framework and I/O details. Apply the [RATCHET.md](../../shared/RATCHET.md) rules: keep coverage at 80% or more, run the code-quality-engineer's lint set, and format only the lines in your diff. If the repository has CI, rely on CI for these checks and read its result instead of re-running them yourself.
 5. **Pass the quality gate** below. Every item must be checked and true.
-6. **Hand off for review.** Every change passes through **code-quality-engineer**, then **tech-lead**, before it reaches the user. Write a hand-off covering:
+6. **Hand off for review.** Every change passes through **code-quality-engineer**, then **orchestrator**, before it reaches the user. Write a hand-off covering:
    - what changed and why;
    - the files touched;
    - the acceptance criteria it meets;
@@ -36,7 +36,7 @@ This is a hard guardrail.
    - how you verified it (the exact commands and their results);
    - any open questions.
 
-   Invoke the `code-quality-engineer` skill, or pass the hand-off to its agent. Address its findings until it approves, and it forwards the change to the tech lead. Then address any tech-lead findings until that verdict is APPROVED. Leave the change uncommitted.
+   Invoke the `code-quality-engineer` skill, or pass the hand-off to its agent. Address its findings until it approves, and it forwards the change to the orchestrator. Then address any orchestrator findings until that verdict is APPROVED. Leave the change uncommitted.
 
 ## Quality gate
 

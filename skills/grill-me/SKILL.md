@@ -32,7 +32,7 @@ You decide the architecture **with the user**, not for them. No architecture is 
 3. **Narrow the catalog.** From the matching catalog in ARCHITECTURE.md (backend or frontend), pick the 2–4 styles that fit the answers. For each, give a one-line trade-off tied to this product, and mark your recommendation.
 4. **Get an explicit choice.** Ask the user to pick one, or to combine styles (for example, a modular monolith with Hexagonal modules). Confirm any rules the style makes mandatory, such as the dependency rule for Clean / Onion and Hexagonal.
 5. **Record the ADR** at `docs/adr/NNNN-architecture.md`, with the context, the options considered, the decision, its consequences, the folder or module layout it implies, and the rules it makes mandatory. Repeat steps 2–5 for each layer the product has.
-6. **Hand back.** Tell the caller (the engineer or the tech-lead) the ADR path, so that work can start. Done when every layer has an ADR that the user approved.
+6. **Hand back.** Tell the caller (the engineer or the orchestrator) the ADR path, so that work can start. Done when every layer has an ADR that the user approved.
 
 ## Reference
 

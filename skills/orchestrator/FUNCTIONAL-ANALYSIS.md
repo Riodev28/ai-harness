@@ -105,5 +105,5 @@ Send one brief for each task, or for each group of tasks owned by one engineer. 
 ## Done when
 - Every listed acceptance criterion is met and tested.
 - The skill's quality gate passes.
-- A hand-off has been made to the tech-lead review, with the change left uncommitted.
+- A hand-off has been made to the orchestrator review, with the change left uncommitted.
 ```
