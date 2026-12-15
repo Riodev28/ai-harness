@@ -1,6 +1,6 @@
 # Slices and worktrees
 
-This file is shared by every agent. The orchestrator slices the work. The engineers each build one slice in its own git worktree. The qa reviews slice by slice.
+This file is shared by every agent. The orchestrator slices the work. The engineers each build one slice in its own git worktree. The qa checks each finished slice once.
 
 ## Vertical slices
 
@@ -32,7 +32,7 @@ The user owns git history, and `git worktree add` changes the repository. So:
    ```
 
 2. **The user runs them,** or explicitly approves the orchestrator or an engineer running them for that slice.
-3. **The user does the commits, merges and the cleanup** (`git worktree remove`, branch deletion) when a slice is approved.
+3. **Commits and merges follow [GIT.md](GIT.md):** docs and specs land without a prompt; code commits and merges run only after the user confirms each one. The user does the cleanup (`git worktree remove`, branch deletion).
 
 Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 
@@ -44,7 +44,7 @@ Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 4. **Build.** The engineer builds the slice in the worktree, test-first, and applies the ratchet rules.
 5. **Verify.** CI runs on the slice's branch (when the repository has CI). The qa reviews the slice's diff.
 6. **Sign off.** The orchestrator checks the slice against the analysis and writes the change record, one record per slice.
-7. **Integrate.** The user reviews, commits and merges the slice, in dependency order, then removes the worktree.
+7. **Integrate.** The user reviews the slice; the orchestrator commits and merges it in dependency order, each code step confirmed by the user, and the user removes the worktree.
 
 ## Parallel slices
 
@@ -61,13 +61,14 @@ The **ledger** records every change an agent makes, one JSON line per event, in 
 ```json
 {"event":"change","slice":"0012-booking-voucher","phase":"tdd","files":["src/booking.ts"]}
 {"event":"gate","gate":"G2","slice":"0012-booking-voucher","approved_by":"<user>"}
+{"event":"problem","slice":"0012-booking-voucher","kind":"missing-file|bad-credential|tool-failure|spec-conflict","detail":"<what broke and where>"}
 ```
 
-Engineers append their own events. The orchestrator records the gates, and any `revise` the user proceeded past.
+Engineers append their own events. The orchestrator records the gates, and any `revise` the user proceeded past. Any agent appends a `problem` event when the task or the environment is broken, instead of working around it (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
 
 ## Commit message
 
-The user writes the commit. The orchestrator proposes it at G3 in Conventional Commits form, with `Slice:` and `Ledger:` trailers, and no agent attribution:
+The orchestrator writes the commit at G3 in Conventional Commits form, with `Slice:` and `Ledger:` trailers, and no agent attribution. A code commit runs only after the user confirms it in the permission prompt (see [GIT.md](GIT.md)):
 
 ```text
 feat: apply voucher discount on booking checkout

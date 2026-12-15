@@ -56,5 +56,5 @@ One record per reviewed change, at `docs/changes/NNNN-<short-slug>.md`. `NNNN` i
 <Known limitations, tech debt accepted, items for later. "None" if none.>
 
 ## For the user
-<What the user should look at most closely in the diff, plus the suggested git commands for when they approve, e.g. `git add <files>` and `git commit -m "<message>"`.>
+<What the user should look at most closely in the diff, plus the commit the orchestrator will run at G3 (`git add <files>` and `git commit -m "<message>"`), which the user confirms when it carries code (see GIT.md).>
 ```

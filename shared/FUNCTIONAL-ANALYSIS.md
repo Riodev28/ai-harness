@@ -67,7 +67,7 @@ As a <actor>, I want <capability> so that <benefit>.
 ## 12. Slices and task breakdown
 <Cut the work into vertical slices of observable behaviour (see shared/SLICES-AND-WORKTREES.md). Each slice has one branch and one worktree, and one or more tasks.>
 
-| Slice | Task | Owner agent | Depends on | Covers |
+| Slice | Task | Skills | Depends on | Covers |
 |---|---|---|---|---|
 | S-0 Shared contract | T-1 Define API contract + DB schema | backend-engineer | — | FR-1, US-1 |
 | S-1 Log a meal from text | T-2 Screens for US-1 | frontend-engineer | S-0 contract | US-1 |
@@ -79,14 +79,16 @@ As a <actor>, I want <capability> so that <benefit>.
 
 ## Engineer brief template
 
-Send one brief for each task, or for each group of tasks owned by one engineer. Keep it self-contained: the engineer starts cold, without your conversation.
+Send one brief for each task, or for each group of tasks owned by one engineer. Keep it self-contained: the engineer starts cold, without your conversation. Give the goal, the reason and the completion criteria, plus what you already found, and leave the steps to the engineer (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
 
 ```markdown
 # Brief T-N – <title>  (analysis: docs/analysis/NNNN-<slug>.md)
 
-- **Owner agent:** backend-engineer | frontend-engineer | devops-engineer | <other>
+- **Skills to load:** backend-engineer | frontend-engineer | devops-engineer | <other>  ·  **Runs in:** main session | built-in `general-purpose` subagent (parallel slices)
 - **Slice, branch and worktree:** S-N, `slice/NNNN-<slug>`, `../<repo>-worktrees/NNNN-<slug>` (work only here)
 - **Goal:** <one sentence in product terms>
+- **Why:** <the user or business reason, so the engineer can make judgment calls the brief doesn't cover>
+- **Budget:** <time or token budget the user gave, and whether to finish fast or use it; "none given" otherwise>
 - **Covers:** US-…, FR-…, NFR-…  (read these sections of the analysis)
 - **Architecture:** <ADR links>, plus where this code lives in the project
 
@@ -105,5 +107,5 @@ Send one brief for each task, or for each group of tasks owned by one engineer. 
 ## Done when
 - Every listed acceptance criterion is met and tested.
 - The agent's quality gate passes.
-- A hand-off has been made to the orchestrator review, with the change left uncommitted.
+- A hand-off has gone to the orchestrator, with the change left uncommitted.
 ```
