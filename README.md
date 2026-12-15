@@ -21,7 +21,7 @@ flowchart TD
 
     WT --> ENG
 
-    subgraph build [Build: one slice per worktree; parallel slices may go to built-in general-purpose subagents]
+    subgraph build [Build: the orchestrator builds each slice; only independent slices running at once go to general-purpose subagents]
         ENG[backend / frontend / devops engineer skill<br/>works only in its slice worktree<br/>test-first<br/>reads QUALITY-PLAYBOOK + RATCHET]
     end
 
@@ -146,10 +146,11 @@ Third-party skills may help a phase, but the harness works without them. When on
 ## Update
 
 ```bash
-cd ~/claude-harness && git pull
+~/claude-harness/update.sh --dry-run   # preview: incoming commits, new or removed agents and skills, installs to redo
+~/claude-harness/update.sh             # preview again, then apply after you confirm
 ```
 
-Symlinked agents and skills pick up the changes. Run `install.sh` again after an update that adds or removes an agent or skill.
+`update.sh` updates the harness and reinstalls it everywhere it is installed: `~/.claude` and every project that ran `install.sh`. Each reinstall redoes the links, the guardrail hook and the modern-web-guidance skill. It finds projects through `.installs`, the local list `install.sh` keeps, and by scanning `$HOME` for a `.claude/agents/orchestrator.md` that links into the harness. Use `--scan DIR` to look somewhere else, or pass one or more project paths (`update.sh . --dry-run`) to reinstall only into those. The harness update only fast-forwards. It stops if the harness repo has uncommitted changes or local commits, and it never stashes, resets or merges for you. Pass `--yes` to skip the confirmation. Outside libraries (superpowers, impeccable and the others in `shared/EXTERNAL-SKILLS.md`) are not reinstalled.
 
 ## House rules
 

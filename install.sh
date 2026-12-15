@@ -76,6 +76,10 @@ command -v npx >/dev/null || { echo "npx not found: install Node.js, then run th
 echo "Installing the mandatory modern-web-guidance skill..."
 (cd "$(dirname "$target")" && npx modern-web-guidance@latest install)
 
+# Remember this target so update.sh can reinstall it.
+registry="$repo/.installs"
+grep -qxF "$target" "$registry" 2>/dev/null || echo "$target" >> "$registry"
+
 echo
 echo "Done. Restart Claude Code, then start a session from your project root with:"
 echo "  claude --agent orchestrator"
