@@ -47,7 +47,7 @@ def is_doc(path):
 GIT_READ_ONLY = {
     "status", "diff", "log", "show", "blame", "grep", "ls-files", "ls-tree",
     "rev-parse", "describe", "shortlog", "cat-file", "reflog", "help", "version",
-    "merge-base", "name-rev", "for-each-ref", "check-ignore",
+    "merge-base", "name-rev", "for-each-ref", "check-ignore", "archive", "rev-list",
 }
 # Subcommands that only read when called bare or with one of these arguments.
 GIT_LISTING = {

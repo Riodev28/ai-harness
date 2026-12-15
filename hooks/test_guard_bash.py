@@ -14,7 +14,7 @@ spec.loader.exec_module(guard)
 ALLOW = [
     "git status", "git diff --stat", "git log --oneline -5", "git -C ../wt status",
     "git branch", "git branch --show-current", "git worktree list", "git stash list",
-    "git config --get user.name", "git tag -l", "git remote -v",
+    "git config --get user.name", "git tag -l", "git remote -v", "git archive HEAD | tar -x -C /tmp/x",
     "python3 -m unittest", "ls -la && git diff", "grep -rn commit src/",
     "echo 'git push'", "pip install --dry-run requests", "kubectl get pods", "terraform plan",
 ]
