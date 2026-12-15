@@ -1,16 +1,18 @@
 # Loops
 
-A **loop** is one try-verify cycle inside a phase. Every loop is **bounded**: two attempts per phase and per slice, then the team stops and escalates. This file is shared by every agent.
+A **loop** is one try-verify cycle on a slice. Every loop is **bounded**: two attempts per slice, then the team stops and escalates. This file is shared by every agent.
 
 ## The cycle
 
-After each phase (test-first implementation, optimization, refactor, security), the qa verifies tests, diff coverage, lint, types, and that phase's security controls (see [RATCHET.md](RATCHET.md)). The verification is **green** or **red**.
+Verification runs **once, on the finished slice**, not after each phase. Building the slice includes any optimizing, refactoring or security fixes it needs. Then `qa` checks the finished diff against the completion criteria: the spec's acceptance criteria, the author's quality gate and [RATCHET.md](RATCHET.md). The result is **green** or **red**.
 
-1. **Attempt 1:** on red, diagnose the cause, fix it, and verify again.
-2. **Attempt 2:** on red again, take a **different approach**, and verify again.
-3. **Escalate:** a third red stops the engineer. It writes the escalation report and waits for the user.
+1. **Attempt 1:** on red, `qa` returns specific findings (`file:line`, the problem, the expected fix). Whoever owns each finding fixes it, and `qa` checks again.
+2. **Attempt 2:** on red again, take a **different approach**, and check again.
+3. **Escalate:** a third red stops the work. The orchestrator writes the escalation report and waits for the user.
 
-Repeating the same fix is not an attempt. The user may explicitly grant more attempts.
+Repeating the same fix is not an attempt. The user may grant more attempts. A `judge` revision the user asks for counts as an attempt.
+
+Why this shape: a single check of finished work against clear criteria catches what per-phase reviews catch, at a fraction of the cost, and the retry limit stops a loop that is not converging (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
 
 ## Escalation report
 
@@ -20,6 +22,10 @@ Repeating the same fix is not an attempt. The user may explicitly grant more att
 - Options, each with its risk, and a recommendation.
 
 The user decides what happens next.
+
+## Problems with the task or environment
+
+A failure caused by the environment (a missing file, a bad credential, a tool that fails silently, a spec that contradicts the code) is not a loop attempt. Report it as a `problem` ledger event and tell the orchestrator, instead of working around it.
 
 ## Never weaken a test
 

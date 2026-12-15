@@ -1,6 +1,6 @@
 # External skills
 
-The agents use four outside skill libraries, installed as Claude Code plugins. They improve each phase, and the harness still works without them. When a skill conflicts with the harness, **the harness wins**.
+The agents use outside skill libraries. `modern-web-guidance` is **mandatory** (see [MODERN-WEB-GUIDANCE.md](MODERN-WEB-GUIDANCE.md)); install it with `npx modern-web-guidance@latest install`. The others improve each phase, and the harness still works without them. When a skill conflicts with the harness, **the harness wins**.
 
 ## Libraries
 
@@ -18,25 +18,25 @@ claude plugin marketplace add Leonxlnx/taste-skill && claude plugin install tast
 claude plugin marketplace add https://github.com/affaan-m/ECC && claude plugin install ecc@ecc
 ```
 
-A `skills:` entry that names a missing skill fails, so install a library before you name its skills in an agent.
+A `skills:` entry in an agent's frontmatter that names a missing skill fails, so install a library before you name it there. The harness skills name related skills only in their text, so a missing one is skipped.
 
-## Which agent uses what
+## Which harness skill uses what
 
-| Agent | superpowers | ecc | other |
+| Harness skill or agent | superpowers | ecc | other |
 |---|---|---|---|
 | `orchestrator` | dispatching-parallel-agents, receiving-code-review | | |
 | `spec-writer` | brainstorming | | |
 | `impact-planner` | writing-plans | | |
-| `backend-engineer` | test-driven-development, systematic-debugging, verification-before-completion | backend-patterns, api-design | |
-| `frontend-engineer` | test-driven-development, systematic-debugging, verification-before-completion | frontend-patterns, e2e-testing | impeccable, taste-skill |
-| `devops-engineer` | systematic-debugging, verification-before-completion | docker-patterns | |
-| `optimizer` | systematic-debugging, verification-before-completion | | |
-| `refactorer` | test-driven-development, verification-before-completion | | |
+| `backend-engineer` | test-driven-development, systematic-debugging | backend-patterns, api-design | |
+| `frontend-engineer` | test-driven-development, systematic-debugging | frontend-patterns, e2e-testing | impeccable, taste-skill |
+| `devops-engineer` | systematic-debugging | docker-patterns | |
+| `optimizer` | systematic-debugging | | |
+| `refactorer` | test-driven-development | | |
 | `qa` | verification-before-completion, requesting-code-review | verification-loop | |
 | `security-reviewer` | | security-review | |
 
 ## Never used
 
-A skill, command or hook that commits, pushes, merges, tags, deploys, creates worktrees or changes remote state is not used, because the user owns git history and approves worktrees at G2. That rules out superpowers' `finishing-a-development-branch` and `using-git-worktrees`, ecc's `deployment-patterns` actions, and any ecc command that does the same.
+A third-party skill, command or hook that commits, pushes, merges, tags, deploys, creates worktrees or changes remote state is not used, because commits follow the harness's rules in [GIT.md](GIT.md) and the user approves worktrees at G2. That rules out superpowers' `finishing-a-development-branch` and `using-git-worktrees`, ecc's `deployment-patterns` actions, and any ecc command that does the same.
 
 ecc also installs its own hooks, agents and commands for the whole user scope. Review them with `/plugin` and `/hooks`, and disable any that conflict with the gates in [GATES.md](GATES.md).

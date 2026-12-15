@@ -27,7 +27,7 @@ The qa should not need to read every diff line by line. Instead, it turns each r
 - Run the formatter on **every new change**, and **only on the code in the diff**. Don't reformat lines the change did not touch.
 - Formatting noise must not hide the real change in review.
 - **Formatting the whole codebase happens only when the owner asks for it.** When requested, it goes in **one dedicated commit and one dedicated PR**, with no feature or fix work mixed in.
-- The user owns git history, so engineers don't create that commit or PR themselves. They prepare it and the owner commits it.
+- It is a code commit, so it follows [GIT.md](GIT.md): it runs only after the owner confirms it.
 
 ## Enforce in CI first, to save tokens
 

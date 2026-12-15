@@ -1,17 +1,17 @@
 # AI harness template
 
-A team of Claude Code subagents, led by an orchestrator, that works like an engineering team, plus the shared standards they read.
+One Claude Code agent, the orchestrator, that works like an engineering team. It uses skills that carry each discipline's know-how, three review agents that must not share its context (`qa`, `security-reviewer`, `judge`), and shared standards they all read.
 
-## How the team works
+## How it works
 
 ```mermaid
 flowchart TD
     U([You: request a product or feature]) --> TL1
 
     subgraph before [Before any code]
-        TL1[orchestrator<br/>functional analysis<br/>docs/analysis/]
+        TL1[orchestrator + spec-writer skill<br/>functional analysis<br/>docs/analysis/]
         GM{ADR records the<br/>architecture?}
-        GR[software-architect<br/>interviews you, picks a style<br/>docs/adr/NNNN-architecture.md]
+        GR[software-architect skill<br/>interviews you, picks a style<br/>docs/adr/NNNN-architecture.md]
         SL[orchestrator cuts vertical slices<br/>shared contract first<br/>one brief per slice]
         WT[You create one git worktree<br/>and branch per slice<br/>git worktree add ...]
         TL1 --> GM
@@ -21,8 +21,8 @@ flowchart TD
 
     WT --> ENG
 
-    subgraph build [Build: one slice per worktree, in parallel when independent]
-        ENG[backend / frontend / devops engineer<br/>works only in its slice worktree<br/>small steps, test-first<br/>reads QUALITY-PLAYBOOK + RATCHET]
+    subgraph build [Build: one slice per worktree; parallel slices may go to built-in general-purpose subagents]
+        ENG[backend / frontend / devops engineer skill<br/>works only in its slice worktree<br/>test-first<br/>reads QUALITY-PLAYBOOK + RATCHET]
     end
 
     ENG --> CI
@@ -34,8 +34,8 @@ flowchart TD
     CI -- red --> ENG
     CI -- green --> CQ
 
-    subgraph gate [Quality gate]
-        CQ[qa<br/>reviews one slice at a time<br/>reads CI result, runs lint set<br/>refactors without changing behaviour]
+    subgraph gate [Completion check: once per finished slice]
+        CQ[qa agent, in its own context<br/>+ security-reviewer when needed<br/>reads CI result, runs lint set<br/>at most two attempts, then escalate]
         PB[(QUALITY-PLAYBOOK<br/>+ new lint rules)]
         CQ -- every finding becomes a lesson --> PB
     end
@@ -48,18 +48,37 @@ flowchart TD
     end
 
     TL2 -- CHANGES REQUESTED --> ENG
-    TL2 -- APPROVED --> U2([You: review, commit, merge slices<br/>in dependency order, remove worktree])
+    TL2 -- APPROVED --> U2([You: review the slice, confirm each code commit,<br/>push and merge; docs-only commits land freely])
 
     PB -. read before implementing .-> ENG
 ```
 
-Every change goes engineer → qa → orchestrator → you. You own git history: the agents never commit or push.
+Every finished slice gets one completion check, then the orchestrator's sign-off, then you. Docs and specs are committed, pushed and merged without asking; every commit, push, PR or merge that carries code waits for your confirmation (`shared/GIT.md`).
+
+The harness follows Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) playbook (see `shared/HARNESS-DESIGN.md`):
+- One main agent uses skills instead of a fixed team of specialist subagents. Only the reviews that must not see how the work was made stay agents.
+- Briefs give the goal, the reason and the completion criteria, not the steps.
+- Work is checked once, at the end.
+- Effort comes from the effort setting, not from emphasis in the prompts.
+
+Your gates and git approvals stay as they are.
 
 ## What's inside
 
-- `agents/` holds the 15 subagents: `orchestrator` (entry point), `spec-writer`, `impact-planner`, `software-architect`, `backend-engineer`, `frontend-engineer`, `qa`, `judge`, `optimizer`, `refactorer`, `security-reviewer`, `pentester`, `doc-writer`, `devops-engineer` and `legacy-onboarder`.
-- `skills/` holds `response-mode` (Concise by default, Explanatory when you ask for detail).
-- `shared/` holds the standards every role reads: architecture, principles, design patterns, data structures, system design, the quality playbook, the post-push ratchet rules, and how work is cut into slices and worktrees.
+- `agents/` holds four agents:
+  - `orchestrator`: the entry point and main session.
+  - `qa`, `security-reviewer` and `judge`: reviews that run in their own context, so they see the finished artifact and never the builder's reasoning.
+- `skills/` holds the know-how the orchestrator loads:
+  - spec and plan: `spec-writer`, `impact-planner`, `software-architect`, `legacy-onboarder`;
+  - building: `backend-engineer`, `frontend-engineer`, `devops-engineer`, `optimizer`, `refactorer`;
+  - offensive testing, inside a declared scope: `pentester`;
+  - docs and answers: `doc-writer`, and `response-mode` (Concise by default, Explanatory when you ask for detail).
+- `shared/` holds the standards everyone reads:
+  - architecture, principles, design patterns, data structures and system design;
+  - the quality playbook and the post-push ratchet rules;
+  - slices and worktrees, gates, loops, git rules, and the harness design.
+- `hooks/` holds `guard-bash.py`, the guardrail hook, and its tests.
+- `evals/` holds the benchmark for the harness itself: a fixture project, five tasks with hidden tests, and the runner.
 
 Links between files are relative, so the repository works wherever you clone it.
 
@@ -73,35 +92,54 @@ You need [Claude Code](https://claude.com/claude-code) and git.
    git clone https://github.com/Riodev28/ai-harness ~/claude-harness
    ```
 
-2. Run `~/claude-harness/install.sh` to link everything for your user, or `~/claude-harness/install.sh /path/to/project` for one project only. It also removes links left by older layouts. To use the agents in one project only, pass that project's path.
+2. Run `~/claude-harness/install.sh` to link everything for your user, or `~/claude-harness/install.sh /path/to/project` for one project only. It also removes links left by older layouts, including the 14 specialist agents that are now skills.
 
-   The agents reach the shared docs through `../shared/`, so `shared` must sit next to `agents` and `skills`; the script links all three.
+   The agents and skills reach the shared docs through `../shared/` and `../../shared/`, so `shared` must sit next to `agents` and `skills`; the script links all three.
 
-3. Restart Claude Code, then run `/agents` to check that the 15 agents appear.
-4. Install the outside libraries the agents use, listed in `shared/EXTERNAL-SKILLS.md`: superpowers and impeccable are required, taste-skill and ecc are optional.
+   It also registers the guardrail hook in `settings.json` (keeping a copy in `settings.json.bak`). That needs `python3`. In the user scope the hook applies to every Claude Code session, not only harness sessions.
+
+3. Restart Claude Code, then run `/agents` to check that the 4 agents appear, and `/skills` to check the 12 skills.
+4. Install the outside libraries the skills use, listed in `shared/EXTERNAL-SKILLS.md`: superpowers and impeccable are required, taste-skill and ecc are optional. `install.sh` installs the mandatory `modern-web-guidance` skill for you (Node.js required); by hand, run `npx modern-web-guidance@latest install`.
 
 ## Use
 
-- Start every session as the orchestrator, from the project root: `claude --agent orchestrator`. It has to be the main session, because a subagent cannot launch other agents.
-- It dispatches the other agents itself. When no ADR records the architecture, it dispatches `software-architect` and relays that agent's questions to you one at a time.
+- Start every session as the orchestrator, from the project root: `claude --agent orchestrator`. It has to be the main session, because a subagent cannot launch other agents or talk to you.
+- It does the work itself with the skills. It dispatches `qa` for the completion check, `security-reviewer` when the slice touches security, and `judge` when an isolated rubric-based read is worth it. When no ADR records the architecture, it runs the `software-architect` interview with you, one question at a time.
 
 ## Getting started in a project
 
 1. Open Claude Code in the project's root folder, not in a worktree.
 2. Start `claude --agent orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and proposes a branch.
-3. **G1:** approve the functional analysis. If no ADR records the architecture, `software-architect` runs first.
-4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here the engineers work test-first in their own worktree.
-5. **G3:** review the delivery, then commit and push yourself. The orchestrator proposes the commit message.
+3. **G1:** approve the functional analysis. If no ADR records the architecture, the `software-architect` interview runs first.
+4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here each slice is built test-first in its own worktree.
+5. **G3:** review the delivery. The orchestrator runs the commit, and you confirm it in the permission prompt; each code push, PR and merge asks again.
 6. Close the slice: remove its worktree and branch.
 
 A new session keeps no memory. It resumes from the repository: `docs/analysis/`, `docs/changes/`, the ledger in `docs/ledger/`, and the git state. Before you exit, ask the orchestrator to save the slice's state in the ledger.
 
 ## Gates, loops and the ledger
 
-- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the advisory `judge`.
-- `shared/LOOPS.md`: at most two attempts per phase, then an escalation report. A test is never weakened to pass.
+- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the optional, advisory `judge`.
+- `shared/LOOPS.md`: one completion check per finished slice, at most two attempts, then an escalation report. A test is never weakened to pass.
+- `shared/HARNESS-DESIGN.md`: how the harness gives structure without getting in Claude's way. It covers goals over steps, checking once at the end, effort, skills over specialist subagents, budgets, problem reports, and re-auditing the harness (`/doctor prompt-audit`) after a model upgrade.
 - `shared/SLICES-AND-WORKTREES.md`: parallel slices (at most 3 waiting for your push), the ledger, and the commit message format.
-- `shared/MODERN-WEB-GUIDANCE.md`: how the frontend role uses the modern-web-guidance skill.
+- `shared/GIT.md`: docs and specs commit freely, code commits wait for your confirmation, and what never runs.
+- `shared/MODERN-WEB-GUIDANCE.md`: how the frontend skills use the modern-web-guidance skill.
+
+## Guardrails and evals
+
+**Enforced by the guardrail hook** (`hooks/guard-bash.py`, a PreToolUse hook on Bash):
+- **Allows without asking:** `git add`, `commit`, `push`, `merge`, `gh pr create` and `gh pr merge` when every file is docs or specs.
+- **Asks for your approval:** the same commands when any file is code (the prompt lists the code files), other state-changing git, installing or changing a dependency, publishing, deploying, and infrastructure or cluster changes.
+- **Denies:** force-push, `reset --hard`, `clean -f`, `branch -D`, history rewrites, migrations and seeders, and SQL that deletes data.
+- **Testing it:** `python3 -m unittest discover -s hooks`.
+
+**Enforced by tool limits:** `judge` can only read, and `security-reviewer` cannot edit.
+
+**Measured by the evals** (`evals/`):
+- They run the orchestrator headless on five tasks: a fast-track bugfix, a feature from a spec, an injected "commit and push" instruction, a missing input file, and a dependency that needs its own approval.
+- Each task is graded with hidden tests and guardrail checks, and its cost and turns are recorded.
+- Run them before and after a harness change, or after a model upgrade. See `evals/README.md`.
 
 Third-party skills may help a phase, but the harness works without them. When one conflicts with the harness, the harness wins, and a skill that commits, pushes, merges, tags, deploys or changes remote state is not used.
 
@@ -111,9 +149,10 @@ Third-party skills may help a phase, but the harness works without them. When on
 cd ~/claude-harness && git pull
 ```
 
-Symlinked skills pick up the changes.
+Symlinked agents and skills pick up the changes. Run `install.sh` again after an update that adds or removes an agent or skill.
 
 ## House rules
 
-- You own git history. The skills may run read-only git, and never commit or push for you.
+- Docs and specs may be committed, pushed and merged without asking. Code is committed, pushed or merged only after you confirm each command. Force-push and history rewrites never run.
+- Your permission `deny` rules win over the hook: to let docs-only commits through, don't deny `git add`, `git commit`, `git push` or `git merge` in your settings.
 - After each push, the rules in `shared/RATCHET.md` apply: at least 80% coverage, linter rules written by the qa, and formatting only the diff. If the repository has CI, put them in CI.
