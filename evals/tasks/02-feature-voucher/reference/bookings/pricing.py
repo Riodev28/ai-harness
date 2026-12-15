@@ -19,4 +19,4 @@ def total_cents(check_in: date, check_out: date, nightly_rate_cents: int, vouche
     percent = VOUCHER_PERCENT.get(voucher.upper())
     if percent is None:
         raise ValueError(f"unknown voucher: {voucher}")
-    return total * (100 - percent) // 100
+    return total - total * percent // 100
