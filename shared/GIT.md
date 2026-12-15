@@ -10,7 +10,7 @@ When **every file** a command carries is documentation or a spec, Claude runs it
 - **Docs and specs** are files under `docs/` (specs, plans, ADRs, change records, the ledger) and `.md`, `.mdx`, `.rst`, `.adoc` and `.txt` files anywhere else.
 - **These count as code, even when they are Markdown,** because they steer the agents: `agents/`, `skills/`, `hooks/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`.
 
-Use Conventional Commits (`docs: …`), with the `Slice:` and `Ledger:` trailers from [SLICES-AND-WORKTREES.md](SLICES-AND-WORKTREES.md) and no agent attribution. Commit docs on their own: a commit that mixes docs and code is a code commit.
+Use Conventional Commits (`docs: …`), with the `Slice:` and `Ledger:` trailers from [SLICES-AND-WORKTREES.md](SLICES-AND-WORKTREES.md). **No commit carries agent attribution:** no `Co-Authored-By: Claude …` line and no "Generated with Claude Code"; the hook denies a commit whose message has one. Commit docs on their own: a commit that mixes docs and code is a code commit.
 
 ## Code: ask every time
 
