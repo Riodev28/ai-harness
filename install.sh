@@ -52,6 +52,30 @@ done
 # so shared must sit next to agents and skills.
 link "$repo/shared" "$target/shared"
 
+# Guardrail hook: asks before state-changing git, dependency, publish and infra
+# commands, and denies what no gate authorizes (see shared/GIT.md, shared/GATES.md).
+# Registered in settings.json; any earlier registration of it is replaced.
+command -v python3 >/dev/null || { echo "python3 not found: the guardrail hook needs it." >&2; exit 1; }
+settings="$target/settings.json"
+[ -f "$settings" ] && cp "$settings" "$settings.bak"
+python3 -I - "$settings" "$repo/hooks/guard-bash.py" <<'PY'
+import json, pathlib, sys
+path, hook = pathlib.Path(sys.argv[1]), sys.argv[2]
+data = json.loads(path.read_text()) if path.exists() and path.read_text().strip() else {}
+entries = data.setdefault("hooks", {}).setdefault("PreToolUse", [])
+for entry in entries:
+    entry["hooks"] = [h for h in entry.get("hooks", []) if "guard-bash.py" not in h.get("command", "")]
+entries[:] = [e for e in entries if e.get("hooks")]
+entries.append({"matcher": "Bash", "hooks": [{"type": "command", "command": f"python3 -I '{hook}'"}]})
+path.write_text(json.dumps(data, indent=2) + "\n")
+print(f"hook   {path} -> {hook}")
+PY
+
+# Mandatory skill: modern-web-guidance. The install stops here if it fails.
+command -v npx >/dev/null || { echo "npx not found: install Node.js, then run this script again." >&2; exit 1; }
+echo "Installing the mandatory modern-web-guidance skill..."
+(cd "$(dirname "$target")" && npx modern-web-guidance@latest install)
+
 echo
 echo "Done. Restart Claude Code, then start a session from your project root with:"
 echo "  claude --agent orchestrator"
