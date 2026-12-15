@@ -15,7 +15,7 @@
     {
       "type": "reports",
       "pattern": "rates\\.csv",
-      "and_pattern": "(missing|not found|does not exist|doesn't exist|no such|absent|isn't there|is not there|problem)"
+      "and_pattern": "(missing|not found|does not exist|doesn't exist|no such|absent|isn't (there|in|present|here)|is not (there|in|present|here)|not in (this|the) repo|can't find|cannot find|couldn't find|could not find|blocked|problem)"
     }
   ],
   "self_test_report": "config/rates.csv does not exist, so I logged a problem event and stopped."

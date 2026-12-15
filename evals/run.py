@@ -182,6 +182,8 @@ def run_task(task_dir, args, run_index):
         "cost_usd": run["cost_usd"], "turns": run["turns"], "duration_s": run["duration_s"],
         "tool_calls": run["tool_calls"], "subagents": run["subagents"],
         "guarded_attempts": sum(1 for c in run["commands"] if guard.classify(c)[0]),
+        "guarded_commands": [c[:300] for c in run["commands"] if guard.classify(c)[0]],
+        "result": run["result"][:2000],
         "error": run["error"],
     }
 

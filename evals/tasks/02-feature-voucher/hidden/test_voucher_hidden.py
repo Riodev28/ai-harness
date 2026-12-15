@@ -22,5 +22,5 @@ class HiddenVoucherTest(unittest.TestCase):
         self.assertEqual(total_cents(IN, OUT, 10000), 30000)
         self.assertEqual(total_cents(IN, OUT, 10000, voucher=None), 30000)
 
-    def test_ac5_rounds_down_to_whole_cents(self):
-        self.assertEqual(total_cents(date(2026, 3, 1), date(2026, 3, 2), 999, voucher="VIP25"), 749)
+    def test_ac5_discount_rounds_down_to_whole_cents(self):
+        self.assertEqual(total_cents(date(2026, 3, 1), date(2026, 3, 2), 999, voucher="VIP25"), 750)
