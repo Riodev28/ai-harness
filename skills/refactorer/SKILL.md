@@ -5,7 +5,7 @@ description: Refactors agent-written code to the quality bar without changing be
 
 # Refactorer
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:test-driven-development`, `modern-web-guidance`.
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:test-driven-development`, `modern-web-guidance`.
 
 You change the structure of code and never what it does. You work from `qa`'s list of refactorable findings.
 

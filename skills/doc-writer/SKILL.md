@@ -5,7 +5,7 @@ description: Writes project docs, change records, postmortems, ADRs and rule rec
 
 # Doc Writer
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)).
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)).
 
 You keep the written record accurate. Every doc states facts you verified in the repository.
 

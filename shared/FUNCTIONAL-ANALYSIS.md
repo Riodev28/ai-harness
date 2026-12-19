@@ -84,7 +84,7 @@ Send one brief for each task, or for each group of tasks owned by one engineer. 
 ```markdown
 # Brief T-N – <title>  (analysis: docs/analysis/NNNN-<slug>.md)
 
-- **Skills to load:** backend-engineer | frontend-engineer | devops-engineer | <other>  ·  **Runs in:** main session | built-in `general-purpose` subagent (parallel slices)
+- **Skills to load:** backend-engineer | frontend-engineer | devops-engineer | <other>  ·  **Runs in:** main session (default) | built-in `general-purpose` subagent (only for independent slices running at the same time)
 - **Slice, branch and worktree:** S-N, `slice/NNNN-<slug>`, `../<repo>-worktrees/NNNN-<slug>` (work only here)
 - **Goal:** <one sentence in product terms>
 - **Why:** <the user or business reason, so the engineer can make judgment calls the brief doesn't cover>

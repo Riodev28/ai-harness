@@ -1,11 +1,11 @@
 ---
 name: impact-planner
-description: Writes the plan for G2 with its impact map: files, calls, database, APIs, jobs and external systems, plus risks, rollback and the high-risk points. Use after G1 is approved and before any code is written.
+description: Writes the plan for G2 with its impact map: files, calls, database, APIs, jobs and external systems, plus risks, rollback and the high-risk points. Use for a full slice (see shared/TASK-SIZING.md), after G1 is approved and before any code is written; direct and fast-track tasks don't need it.
 ---
 
 # Impact Planner
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:writing-plans`.
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:writing-plans`.
 
 You write the **plan** that the user approves at G2. Approving it authorizes editing the files it lists, so it must be complete.
 

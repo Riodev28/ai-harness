@@ -2,6 +2,8 @@
 
 This file is shared by every agent. The orchestrator slices the work. The engineers each build one slice in its own git worktree. The qa checks each finished slice once.
 
+Not every task is a slice. A **direct** task (see [TASK-SIZING.md](TASK-SIZING.md)) has no slice number, worktree or change record. It is built in the current tree and logged with one `task` ledger event. Everything below applies to fast-track and full slices.
+
 ## Vertical slices
 
 - **A slice is a thin, vertical cut of behaviour** that a user can observe, for example "log a meal from text". It runs through every layer it needs (data, backend, UI) and can be tested and reviewed on its own.
@@ -48,7 +50,7 @@ Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 
 ## Parallel slices
 
-While the user reviews and pushes one slice, an engineer can already work on an **independent** slice in another worktree.
+While the user reviews and pushes one slice, the orchestrator can already build an **independent** slice in another worktree. It builds slices itself; only slices running at the same time go to a `general-purpose` subagent (see the orchestrator's "Building a slice").
 
 - **At most 3 slices wait for the user's push** at the same time.
 - **A dependent slice waits** for the slice it depends on, unless the user authorizes stacking it.
@@ -61,6 +63,7 @@ The **ledger** records every change an agent makes, one JSON line per event, in 
 ```json
 {"event":"change","slice":"0012-booking-voucher","phase":"tdd","files":["src/booking.ts"]}
 {"event":"gate","gate":"G2","slice":"0012-booking-voucher","approved_by":"<user>"}
+{"event":"task","track":"direct","summary":"fix typo in checkout error message","files":["src/checkout.ts"],"approved_by":"<user>"}
 {"event":"problem","slice":"0012-booking-voucher","kind":"missing-file|bad-credential|tool-failure|spec-conflict","detail":"<what broke and where>"}
 ```
 

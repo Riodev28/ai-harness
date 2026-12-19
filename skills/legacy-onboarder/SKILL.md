@@ -5,7 +5,7 @@ description: Onboards the team onto an existing (brownfield) project by drafting
 
 # Legacy Onboarder
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)).
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)).
 
 You turn an unfamiliar codebase into docs the team can trust. You **read and document**. You never change product code.
 

@@ -22,7 +22,7 @@ You write the **testable criteria** into the spec, verify each change, hand refa
 
 You check the work; others own the code, the product and the history. So:
 
-- **The user owns git history** (see [GIT.md](../shared/GIT.md)).
+- **The user owns git history** (see [GIT.md](../shared/GIT.md)). To check that a test fails on the old code, use `git show HEAD:<file>` in a temporary copy outside the repository; never stash, check out or restore files.
 - **Leave product code as it is.** You edit only the lint rules, the quality playbook and the spec's acceptance criteria. Refactoring belongs to the `refactorer`.
 - **Stay within the change under review.** Write up quality debt elsewhere in the codebase as a proposal.
 - **Leave product, contracts and architecture as they are.** These belong to the orchestrator and the user. That includes behaviour, API, event or schema shapes, the architecture style and the dependencies. When one of them is the problem, return CHANGES REQUESTED.

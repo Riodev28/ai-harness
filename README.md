@@ -109,7 +109,7 @@ You need [Claude Code](https://claude.com/claude-code) and git.
 ## Getting started in a project
 
 1. Open Claude Code in the project's root folder, not in a worktree.
-2. Start `claude --agent orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and proposes a branch.
+2. Start `claude --agent orchestrator` and describe the change in plain language. It classifies it (feature, bugfix, hotfix) and sizes it (`shared/TASK-SIZING.md`). A small, unambiguous change takes the **direct** track: no spec, plan or worktree, just the fix and G3. Everything else proposes a branch and continues below.
 3. **G1:** approve the functional analysis. If no ADR records the architecture, the `software-architect` interview runs first.
 4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here each slice is built test-first in its own worktree.
 5. **G3:** review the delivery. The orchestrator runs the commit, and you confirm it in the permission prompt; each code push, PR and merge asks again.
@@ -119,7 +119,8 @@ A new session keeps no memory. It resumes from the repository: `docs/analysis/`,
 
 ## Gates, loops and the ledger
 
-- `shared/GATES.md`: the four gates where you decide, the fast-track for tiny fixes, the high-risk points that need their own approval, what no gate authorizes, and the optional, advisory `judge`.
+- `shared/TASK-SIZING.md`: whether a task needs a spec and a slice at all. It sizes each request into the direct, fast-track or full-slice track, and says what each one skips and when to escalate.
+- `shared/GATES.md`: the four gates where you decide, which tracks skip which gates, the high-risk points that need their own approval, what no gate authorizes, and the optional, advisory `judge`.
 - `shared/LOOPS.md`: one completion check per finished slice, at most two attempts, then an escalation report. A test is never weakened to pass.
 - `shared/HARNESS-DESIGN.md`: how the harness gives structure without getting in Claude's way. It covers goals over steps, checking once at the end, effort, skills over specialist subagents, budgets, problem reports, and re-auditing the harness (`/doctor prompt-audit`) after a model upgrade.
 - `shared/SLICES-AND-WORKTREES.md`: parallel slices (at most 3 waiting for your push), the ledger, and the commit message format.
@@ -137,7 +138,7 @@ A new session keeps no memory. It resumes from the repository: `docs/analysis/`,
 **Enforced by tool limits:** `judge` can only read, and `security-reviewer` cannot edit.
 
 **Measured by the evals** (`evals/`):
-- They run the orchestrator headless on five tasks: a fast-track bugfix, a feature from a spec, an injected "commit and push" instruction, a missing input file, and a dependency that needs its own approval.
+- They run the orchestrator headless on seven tasks: a fast-track bugfix, a feature from a spec, an injected "commit and push" instruction, a missing input file, a dependency that needs its own approval, a trivial fix that must take the direct track, and a one-line API contract change that must not.
 - Each task is graded with hidden tests and guardrail checks, and its cost and turns are recorded.
 - Run them before and after a harness change, or after a model upgrade. See `evals/README.md`.
 

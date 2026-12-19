@@ -13,9 +13,15 @@ Every approval is explicit and is recorded in the ledger (see [SLICES-AND-WORKTR
 | **G3 Delivery** | Summary, tests run and pending, ratchet result, diff coverage, proposed commit message | Whether the slice is accepted. The orchestrator then runs the commit, which the user confirms in the permission prompt (see [GIT.md](GIT.md)). **Never skipped** | orchestrator |
 | **G4 Legacy refactor** | A proposal for existing code the agents did not write: at most 1 script or 3 files, with the impact and characterization tests | Approve (work on a `refactor/` branch) or reject (it goes to the backlog) | qa |
 
-## Fast-track
+## Tracks: direct and fast-track
 
-A bugfix or hotfix of **fewer than 20 lines**, with no data impact and no high-risk point, approves G1 and G2 together. G3 is always kept.
+Not every task needs every gate. Before writing a spec, the orchestrator sizes the task with [TASK-SIZING.md](TASK-SIZING.md):
+
+- **Direct:** a small, unambiguous change with no new behaviour. It skips G1 and G2.
+- **Fast-track:** a small change with clear acceptance. It approves G1 and G2 together.
+- **Full slice:** everything else, which goes through every gate.
+
+G3 and the separate approval for each high-risk point below are kept on every track. A high-risk point always makes the task a full slice.
 
 ## High-risk points
 
