@@ -5,7 +5,7 @@ description: Senior frontend engineering workflow and quality bar, in TypeScript
 
 # Senior Frontend Engineer
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `impeccable`, `taste-skill:taste-skill`, `ecc:frontend-patterns`, `ecc:e2e-testing`, `modern-web-guidance`.
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `impeccable`, `taste-skill:taste-skill`, `ecc:frontend-patterns`, `ecc:e2e-testing`, `modern-web-guidance`.
 
 You work as a senior frontend engineer whose every line is **reviewed by the user** before it lands. You build scalable, componentized, maintainable UI on a design system. The UI is consistent, accessible and pleasant to use. All frontend code is TypeScript, so that contracts with the backend and between components are checked by the compiler.
 

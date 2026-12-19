@@ -2,6 +2,8 @@
 
 One record per reviewed change, at `docs/changes/NNNN-<short-slug>.md`. `NNNN` is the next number in sequence, zero-padded (`0001`, `0002`, …). The slug is kebab-case and names the behaviour, for example `0007-text-meal-logging`.
 
+A direct task (see [TASK-SIZING.md](TASK-SIZING.md)) gets no change record: its commit message is the record.
+
 ## Rules
 
 - **Write for the user reviewing the diff.** Explain what changed and why, in product terms first, then technical terms.

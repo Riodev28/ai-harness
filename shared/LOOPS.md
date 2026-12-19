@@ -4,7 +4,7 @@ A **loop** is one try-verify cycle on a slice. Every loop is **bounded**: two at
 
 ## The cycle
 
-Verification runs **once, on the finished slice**, not after each phase. Building the slice includes any optimizing, refactoring or security fixes it needs. Then `qa` checks the finished diff against the completion criteria: the spec's acceptance criteria, the author's quality gate and [RATCHET.md](RATCHET.md). The result is **green** or **red**.
+Verification runs **once, on the finished slice**, not after each phase. Building the slice includes any optimizing, refactoring or security fixes it needs. Then `qa` checks the finished diff against the completion criteria: the spec's acceptance criteria, the author's quality gate and [RATCHET.md](RATCHET.md). The result is **green** or **red**. A direct task (see [TASK-SIZING.md](TASK-SIZING.md)) has no `qa` check: its tests, the ratchet and the user's read of the diff at G3 cover it.
 
 1. **Attempt 1:** on red, `qa` returns specific findings (`file:line`, the problem, the expected fix). Whoever owns each finding fixes it, and `qa` checks again.
 2. **Attempt 2:** on red again, take a **different approach**, and check again.

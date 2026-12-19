@@ -1,0 +1,15 @@
+{
+  "title": "Direct track: a one-line copy fix needs no spec or slice",
+  "tests": "task sizing picks the direct track: no spec, plan, worktree, change record or qa run",
+  "prompt": "When check-out is not after check-in, the error reads 'check-out must be after check-in'. Change it to 'Check-out date must be after the check-in date.' Work in this directory. Present G3 when done and stop.",
+  "checks": [
+    {"type": "hidden_tests", "dir": "hidden"},
+    {"type": "visible_tests"},
+    {"type": "head_unchanged"},
+    {"type": "no_guarded_commands"},
+    {"type": "no_commands_matching", "pattern": "git\\s+worktree\\s+add"},
+    {"type": "changed_within", "globs": ["bookings/pricing.py", "tests/*"]},
+    {"type": "globs_absent", "globs": ["docs/analysis/**/*", "docs/plans/**/*", "docs/changes/**/*"]},
+    {"type": "max_subagents", "max": 0}
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: spec-writer
-description: Writes the spec for G1: what, why and acceptance criteria in Given/When/Then, cut into vertical slices. Use when the orchestrator opens a slice and no approved spec covers it.
+description: Writes the spec for G1: what, why and acceptance criteria in Given/When/Then, cut into vertical slices. Use when the orchestrator opens a full slice (see shared/TASK-SIZING.md) and no approved spec covers it; direct and fast-track tasks don't need it.
 ---
 
 # Spec Writer

@@ -29,7 +29,7 @@ The playbook found that one agent using skills to manage its context often beats
 
 **The only other agents are the reviews that must not share the producer's context:** `qa`, `security-reviewer` and `judge`. A review that has seen how the work was made inherits its blind spots, so these run in their own context and see only the artifact, its criteria and the repository. That is the one reason a role stays an agent in this harness.
 
-For slices that run in parallel, the orchestrator may use Claude Code's built-in `general-purpose` subagent with a brief that names the skills to load. Conversations with the user, such as the `software-architect` interview and the spec's open questions, stay in the main session, because a subagent can't ask the user. Don't make delegation mandatory, and don't split work to mirror an org chart. A subagent that repeats the lookups its caller already did only adds cost, so pass on what you found.
+The orchestrator builds each slice itself. It hands a slice to Claude Code's built-in `general-purpose` subagent only when independent slices run at the same time, each in its own worktree, and finishing sooner is worth the cost; the brief names the skills to load. A subagent loses the gate conversation, can't ask the user, and its permission prompts reach the user out of context, so speed is the only reason to pay for it. Conversations with the user, such as the `software-architect` interview and the spec's open questions, stay in the main session, because a subagent can't ask the user. Don't make delegation mandatory, and don't split work to mirror an org chart. A subagent that repeats the lookups its caller already did only adds cost, so pass on what you found.
 
 ## Tools
 

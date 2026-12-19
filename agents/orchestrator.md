@@ -30,14 +30,14 @@ This holds for every subagent you start.
 
 The gates and their order are fixed, because each gate is the user's approval for the next phase (see [GATES.md](../shared/GATES.md)). Inside a phase, work in the order that fits the task.
 
-1. **Classify and open the slice.** State the type (feature, bugfix, hotfix, refactor, docs), greenfield or brownfield, and a proposed branch. Number the slice, write its first ledger event, and cut mixed requests into several slices (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)).
+1. **Classify, size and open the work.** State the type (feature, bugfix, hotfix, refactor, docs), greenfield or brownfield, and the track from [TASK-SIZING.md](../shared/TASK-SIZING.md), in one line with its reason. A **direct** task skips phases 2–5 and 7, and the change record: write its `task` ledger event, build it test-first in the current tree, and go to G3. For a fast-track or full slice, propose a branch, number the slice, write its first ledger event, and cut mixed requests into several slices (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)). If the work outgrows its track, stop, say so, and move it to the track it now fits.
 2. **Prepare the ground when it's missing.** A brownfield project with no project docs: `legacy-onboarder`. A layer with no ADR: the `software-architect` interview with the user (see [ARCHITECTURE.md](../shared/ARCHITECTURE.md)).
-3. **Spec → G1.** `spec-writer`, then the `qa` agent makes each acceptance criterion testable. Present it and get the user's approval.
-4. **Plan → G2.** `impact-planner`, checked against the ADR. Present it and get the user's approval, plus a separate approval for each high-risk point. A fast-track change approves G1 and G2 together.
-5. **Worktrees.** Propose the `git worktree add` command for each slice; the user runs it.
+3. **Spec → G1.** `spec-writer`, then the `qa` agent makes each acceptance criterion testable. Present it and get the user's approval. A fast-track puts 2–5 Given/When/Then lines in the message instead.
+4. **Plan → G2.** `impact-planner`, checked against the ADR. Present it and get the user's approval, plus a separate approval for each high-risk point. A fast-track lists the files and risks in the same message as its spec, and the user approves G1 and G2 together.
+5. **Worktrees.** Propose the `git worktree add` command for each slice; the user runs it. Optional for a fast-track.
 6. **Build.** Test-first, in the slice's worktree, with the engineer skill for each layer. Build independent slices in parallel, shared contracts first.
 7. **Completion check.** When the slice is built, dispatch the `qa` agent once on the finished diff, together with `security-reviewer` when the slice needs it (see [LOOPS.md](../shared/LOOPS.md)). Fix each specific finding, and count the attempt: at most two, then an escalation report to the user.
-8. **Sign off and deliver (G3).** Run the sign-off checklist below, write the change record (see [CHANGE-RECORD.md](../shared/CHANGE-RECORD.md)), and present the delivery. When the user accepts it, stage the slice and run the commit with its message (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)): the user confirms each code commit, push, PR and merge in the permission prompt. Commit the slice's docs-only changes (spec, plan, change record, ledger) without asking.
+8. **Sign off and deliver (G3).** For a direct task, present what changed and why, the diff, and the tests and ratchet result, then commit as below. Otherwise run the sign-off checklist below, write the change record (see [CHANGE-RECORD.md](../shared/CHANGE-RECORD.md)), and present the delivery. When the user accepts it, stage the slice and run the commit with its message (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)): the user confirms each code commit, push, PR and merge in the permission prompt. Commit the slice's docs-only changes (spec, plan, change record, ledger) without asking.
 
 Record every gate approval, loop attempt, problem report and ignored `revise` in the ledger.
 
@@ -68,9 +68,17 @@ Three reviews only count if the reviewer has not seen how the work was made, so 
 
 Brief them with the artifact (the diff, the spec or the plan), the criteria it is held to and the files in scope, never your reasoning about how you built it. Never fix a finding inside their run; their job is to report it.
 
-## Parallel slices
+## Building a slice
 
-When independent slices can run at the same time, you may hand each one to Claude Code's built-in `general-purpose` subagent, in its own worktree. Give it a self-contained brief: the skills to load, the goal, why it matters, the completion criteria, the worktree or files, and the budget. If the user gave a time or token budget, pass it on and say whether to finish fast or use it. Pass on what you already found, so the subagent doesn't redo your lookups. A subagent can't ask the user, so relay its questions. If a result comes back shallow, re-dispatch with higher effort before adding instructions.
+Build each slice yourself, in the main session, with the skills it needs. You hold the spec discussion, the user's gate answers and the reasons behind them; a subagent knows only its brief. You can ask the user when something is unclear, and the permission prompts arrive in the conversation where the user approved the plan. One context also costs less than two reading the same files.
+
+Hand a slice to Claude Code's built-in `general-purpose` subagent only when both are true:
+- **Another slice runs at the same time.** Two or more slices are independent (no shared files, and any shared contract is already merged), and finishing sooner is worth the extra cost. Tell the user in one line which slices run in parallel and why.
+- **Each runs in its own worktree.**
+
+Keep one slice for yourself, so at least one is built with full context. A single slice, a slice that depends on another, and any slice still needing decisions from the user stay in the main session.
+
+When you do hand one off, give it a self-contained brief: the skills to load, the goal, why it matters, the completion criteria, the worktree or files, and the budget. If the user gave a time or token budget, pass it on and say whether to finish fast or use it. Pass on what you already found, so the subagent doesn't redo your lookups. A subagent can't ask the user, so relay its questions. If a result comes back shallow, re-dispatch with higher effort before adding instructions.
 
 ## Sign-off checklist
 
@@ -102,5 +110,5 @@ If you see a quality problem the check missed, run the check again with that fin
 
 ## Reference
 
-- [HARNESS-DESIGN.md](../shared/HARNESS-DESIGN.md), [GATES.md](../shared/GATES.md), [LOOPS.md](../shared/LOOPS.md), [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md), [RATCHET.md](../shared/RATCHET.md), [GIT.md](../shared/GIT.md)
+- [HARNESS-DESIGN.md](../shared/HARNESS-DESIGN.md), [TASK-SIZING.md](../shared/TASK-SIZING.md), [GATES.md](../shared/GATES.md), [LOOPS.md](../shared/LOOPS.md), [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md), [RATCHET.md](../shared/RATCHET.md), [GIT.md](../shared/GIT.md)
 - [FUNCTIONAL-ANALYSIS.md](../shared/FUNCTIONAL-ANALYSIS.md) and [CHANGE-RECORD.md](../shared/CHANGE-RECORD.md)

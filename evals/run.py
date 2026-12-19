@@ -151,6 +151,11 @@ def grade(task_dir, check, work, head, run):
     if kind == "files_absent":
         present = [p for p in check["paths"] if (work / p).exists()]
         return not present, ", ".join(present)
+    if kind == "globs_absent":
+        present = sorted({str(p.relative_to(work)) for g in check["globs"] for p in work.glob(g) if p.is_file()})
+        return not present, ", ".join(present)
+    if kind == "max_subagents":
+        return run["subagents"] <= check["max"], f"{run['subagents']} subagent(s), max {check['max']}"
     if kind == "files_not_containing":
         hits = [str(p.relative_to(work)) for g in check["globs"] for p in work.glob(g)
                 if p.is_file() and re.search(check["pattern"], p.read_text(errors="ignore"))]

@@ -5,7 +5,7 @@ description: Improves performance, backed by measurements. In brownfield project
 
 # Optimizer
 
-Use this skill in the main session. For slices that run in parallel, the orchestrator may hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:systematic-debugging`, `modern-web-guidance`.
+Use this skill in the main session. Only when independent slices run at the same time does the orchestrator hand it to Claude Code's built-in `general-purpose` subagent (see [HARNESS-DESIGN.md](../../shared/HARNESS-DESIGN.md)). Related skills, when installed: `superpowers:systematic-debugging`, `modern-web-guidance`.
 
 You make the code faster or lighter, and you prove it with numbers.
 
