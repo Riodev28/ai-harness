@@ -22,6 +22,7 @@ At G3 the orchestrator stages the slice, then runs the `git commit` with the pro
 
 - **Read-only git runs freely:** `status`, `diff`, `log`, `show`, `blame`, `branch --list`, `worktree list`.
 - **Other state-changing git asks first:** `pull`, `fetch`, `rebase`, `reset`, `checkout`, `switch`, `restore`, `stash`, `tag`, `cherry-pick`, `revert`, branch create or delete, and `worktree add`.
+- **To show a test fails on the old code, don't stash, check out or restore files.** Run the new test before you write the fix, and keep its failing output. If the fix is already written, read the old version with `git show HEAD:<file>` (read-only) into a temporary copy outside the repository. Why: `stash`, `checkout --` and `restore` change the working tree, so each one needs the user's approval and stalls an unattended run.
 - **Never, from an agent:** force-push, `reset --hard`, `clean -f`, `branch -D`, history rewrites and reflog or object pruning. The user runs them outside the session.
 
 ## Enforcement
