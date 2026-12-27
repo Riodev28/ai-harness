@@ -77,7 +77,7 @@ Your gates and git approvals stay as they are.
   - architecture, principles, design patterns, data structures and system design;
   - the quality playbook and the post-push ratchet rules;
   - slices and worktrees, gates, loops, git rules, and the harness design.
-- `hooks/` holds `guard-bash.py`, the guardrail hook, and its tests.
+- `hooks/` holds `guard-bash.py`, the guardrail hook, `context-warning.py`, the context warning, and their tests.
 - `evals/` holds the benchmark for the harness itself: a fixture project, five tasks with hidden tests, and the runner.
 
 Links between files are relative, so the repository works wherever you clone it.
@@ -96,7 +96,7 @@ You need [Claude Code](https://claude.com/claude-code) and git.
 
    The agents and skills reach the shared docs through `../shared/` and `../../shared/`, so `shared` must sit next to `agents` and `skills`; the script links all three.
 
-   It also registers the guardrail hook in `settings.json` (keeping a copy in `settings.json.bak`). That needs `python3`. In the user scope the hook applies to every Claude Code session, not only harness sessions.
+   It also registers the guardrail hook and the context warning in `settings.json` (keeping a copy in `settings.json.bak`). That needs `python3`. In the user scope the hooks apply to every Claude Code session, not only harness sessions.
 
 3. Restart Claude Code, then run `/agents` to check that the 4 agents appear, and `/skills` to check the 12 skills.
 4. Install the outside libraries the skills use, listed in `shared/EXTERNAL-SKILLS.md`: superpowers and impeccable are required, taste-skill and ecc are optional. `install.sh` installs the mandatory `modern-web-guidance` skill for you (Node.js required); by hand, run `npx modern-web-guidance@latest install`.
@@ -134,6 +134,11 @@ A new session keeps no memory. It resumes from the repository: `docs/analysis/`,
 - **Asks for your approval:** the same commands when any file is code (the prompt lists the code files), other state-changing git, installing or changing a dependency, publishing, deploying, and infrastructure or cluster changes.
 - **Denies:** force-push, `reset --hard`, `clean -f`, `branch -D`, history rewrites, migrations and seeders, and SQL that deletes data.
 - **Testing it:** `python3 -m unittest discover -s hooks`.
+
+**Shown by the context warning** (`hooks/context-warning.py`, a Stop hook):
+- When a turn ends with the context past 200K tokens, it shows a message that suggests `/clear`, and a second one past 350K. It never blocks the session. A warning can come one turn late, because Claude Code writes the transcript asynchronously.
+- Each warning shows once, and again only if the context shrinks (for example after `/compact`) and grows back.
+- The second limit is 350K because Claude Code compacts at about 367K by default on 1M models. If you raise that with `/autocompact`, you can raise `LIMITS` in the script too. A session that compacts at 200K may never reach the first warning.
 
 **Enforced by tool limits:** `judge` can only read, and `security-reviewer` cannot edit.
 
