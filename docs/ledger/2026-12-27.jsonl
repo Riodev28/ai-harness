@@ -1,1 +1,5 @@
 {"event":"task","track":"direct","summary":"require a rate limit in every public application","files":["shared/RATCHET.md","skills/backend-engineer/SKILL.md"]}
+{"event":"gate","slice":"0003-context-warning","gate":"G1+G2","track":"fast-track","summary":"context warning hook at 200K and 350K tokens (350K instead of 500K: auto-compaction runs near 367K)","approved_by":"Riodev"}
+{"event":"loop","slice":"0003-context-warning","loop":"completion-check","attempt":1,"verdict":"CHANGES REQUESTED","findings":"1 major (installer removes similarly named user hooks), 4 minor, 3 nits"}
+{"event":"loop","slice":"0003-context-warning","loop":"completion-check","attempt":2,"verdict":"APPROVED","findings":"2 nits left open"}
+{"event":"gate","slice":"0003-context-warning","gate":"G3","approved_by":"Riodev"}
