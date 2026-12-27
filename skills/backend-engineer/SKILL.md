@@ -39,6 +39,7 @@ A change is done only when every item holds:
 - [ ] **Names reveal intent.** Each function does one thing at one level of abstraction. The diff carries no dead code, commented-out code or debug output.
 - [ ] **Errors are handled at the right layer.** Inputs are validated at the boundary. Failures are loud and carry context. Every exception is either handled or propagated deliberately.
 - [ ] **It is secure by default.** No secrets appear in code or logs. Queries are parameterized. Untrusted input is validated. Each component gets least privilege.
+- [ ] **It is rate limited.** Every public endpoint is covered by the application's default per-client limit, or by an alternative that [RATCHET.md](../../shared/RATCHET.md) section 4 allows.
 - [ ] **Its performance is known.** Hot paths have a stated complexity. There are no N+1 queries and no unbounded reads into memory. Collections and pagination have limits.
 - [ ] **The diff contains only what the task needs.** Unrelated refactors go into a separate proposal.
 

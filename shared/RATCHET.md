@@ -29,6 +29,22 @@ The qa should not need to read every diff line by line. Instead, it turns each r
 - **Formatting the whole codebase happens only when the owner asks for it.** When requested, it goes in **one dedicated commit and one dedicated PR**, with no feature or fix work mixed in.
 - It is a code commit, so it follows [GIT.md](GIT.md): it runs only after the owner confirms it.
 
+## 4. Rate limit: every public application has one
+
+One client without a limit can take the application down, guess passwords or run up the bill.
+
+- **Every publicly reachable application has one default limit per client that covers all its endpoints,** before it ships. Key it on the user or API key, and on the client IP for anonymous requests. Health probes may be exempt.
+- **Set anonymous IP limits generously,** because offices and mobile networks share one address.
+- **Add stricter limits only where abuse costs more:** login, sign-up, password reset, message sending, uploads, and AI or other paid calls.
+- **Over the limit, answer `429` with `Retry-After`.** Keep the numbers in configuration. In-memory counters are enough for a single instance; use a shared store when the application runs more than one. See [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md) for the algorithm and where to enforce it.
+- **Prove it with a test** that exceeds the limit and gets the `429`. When a gateway or CDN enforces the limit, cite its versioned configuration instead.
+- **These may use a different protection,** named with its reason in the ADR or hand-off:
+  - internal services: timeouts, concurrency limits and backpressure;
+  - webhooks: signature verification, a queue and a generous limit;
+  - static assets: the CDN or host.
+- **An existing public application with no limit** gets one in its own slice, which lands before any new public endpoint. On other changes, report the gap to the user.
+- **An application that accepts no requests** (a CLI, a library, a batch job) states that in its ADR or hand-off as the reason it has no limit.
+
 ## Enforce in CI first, to save tokens
 
 - If the repository has CI, **put these rules in CI** as failing checks: the coverage threshold, the lint set and a diff-only format check.
@@ -41,3 +57,4 @@ The qa should not need to read every diff line by line. Instead, it turns each r
 - [ ] Coverage is at least 80% and has not dropped.
 - [ ] The qa's lint set passes with no disabled rules.
 - [ ] Only the diff was formatted, and there is no unrelated reformatting.
+- [ ] The application has a rate limit with evidence that it works, or a stated reason why section 4 allows it to have none.
