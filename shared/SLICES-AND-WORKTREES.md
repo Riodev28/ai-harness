@@ -34,7 +34,7 @@ The user owns git history, and `git worktree add` changes the repository. So:
    ```
 
 2. **The user runs them,** or explicitly approves the orchestrator or an engineer running them for that slice.
-3. **Commits and merges follow [GIT.md](GIT.md):** docs and specs land without a prompt; code commits and merges run only after the user confirms each one. The user does the cleanup (`git worktree remove`, branch deletion).
+3. **Commits and merges follow [GIT.md](GIT.md):** docs and specs land without a prompt; code commits and merges run only after the user confirms each one. After the merge, the orchestrator starts the cleanup, and the user confirms each deletion (see "Cleanup after the merge").
 
 Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 
@@ -46,7 +46,37 @@ Read-only commands (`git worktree list`, `status`, `diff`, `log`) run freely.
 4. **Build.** The engineer builds the slice in the worktree, test-first, and applies the ratchet rules.
 5. **Verify.** CI runs on the slice's branch (when the repository has CI). The qa reviews the slice's diff.
 6. **Sign off.** The orchestrator checks the slice against the analysis and writes the change record, one record per slice.
-7. **Integrate.** The user reviews the slice; the orchestrator commits and merges it in dependency order, each code step confirmed by the user, and the user removes the worktree.
+7. **Integrate.** The user reviews the slice; the orchestrator commits and merges it in dependency order, each code step confirmed by the user.
+8. **Clean up.** Once the merge is confirmed, the orchestrator removes the slice's worktree and branch (see below).
+
+## Cleanup after the merge
+
+A merged branch and its worktree are leftovers that get mistaken for open work. So the orchestrator starts this cleanup itself as soon as a slice is merged into `main` or `master`, without waiting for the user to ask. **Each deletion still needs its own confirmation,** because a deleted worktree can't be recovered from git.
+
+Run every check before the first deletion:
+
+1. **The work reached `main` or `master`.**
+   - Pull request: `gh pr view <n> --json state,baseRefName,headRefOid` shows `MERGED` into `main` or `master` (not into another slice's branch), and `headRefOid` equals `git rev-parse <branch>`.
+   - Local merge: `git merge-base --is-ancestor <branch> <main or master>` succeeds, and `main` or `master` is pushed.
+2. **The remote branch has nothing newer.** `gh api "repos/{owner}/{repo}/git/ref/heads/<branch>" --jq .object.sha` returns the same commit. A 404 means it is already deleted. Don't trust the local `origin/<branch>`, which can be out of date. Outside GitHub, use `git ls-remote --heads origin <branch>`.
+3. **The worktree holds nothing that would be lost.** `git status --short --ignored` inside it prints nothing except folders that can be rebuilt, such as `node_modules/` or `dist/`. Git deletes ignored files without a warning, so a `.env` or a local database counts as something to lose.
+
+**If a check fails, delete nothing** and tell the user what is left, naming the files or commits.
+
+Then delete in this order, **one command per call,** so that each one gets its own permission prompt. Skip what doesn't exist:
+
+```bash
+git worktree remove ../<repo>-worktrees/0007-text-meal-logging
+git branch -d slice/0007-text-meal-logging
+git push origin --delete slice/0007-text-meal-logging
+```
+
+- **If the user declines one, stop** and leave the rest. An earlier approval, including the approval of the merge, never covers a deletion.
+- **Never** use `--force` or `branch -D`, never delete `main` or `master`, and never pass `--delete-branch` or `-d` to `gh pr merge`, because it deletes both branches without their own prompts.
+- **`git branch -d` can refuse a merged branch.** It only accepts one contained in its upstream, or in the current `HEAD` when it has no upstream, so a squash merge or an outdated `main` can stop it. Then give the user `git branch -D <branch>` to run themselves, and continue with the remote branch, because the checks above already proved the work is merged.
+- **When the main working tree is on the merged branch,** give the user the command that updates and switches to `main` or `master`, and clean up after they run it.
+- **When the user's settings deny a deletion,** the prompt never appears. Give the user the remaining commands to run, and don't look for another way to delete.
+- **Say in one line** what was deleted and what was kept.
 
 ## Parallel slices
 

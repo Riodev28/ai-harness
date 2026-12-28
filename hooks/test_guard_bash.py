@@ -55,6 +55,43 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(guard.classify("git add . && git push --force")[0], "deny")
 
 
+class MergeCleanupTest(unittest.TestCase):
+    """Each deletion after a merge needs the user's confirmation (SLICES-AND-WORKTREES.md)."""
+
+    def test_every_deletion_asks(self):
+        # The rules forbid --force; asking is only the fallback if an agent tries it.
+        # Deleting the remote branch is covered in DocsOnlyCommitTest, which can have unpushed docs.
+        for cmd in ("git worktree remove ../app-worktrees/0004-x", "git worktree remove --force ../app-worktrees/0004-x",
+                    "git branch -d slice/0004-x", "git branch --delete slice/0004-x"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(guard.classify(cmd, str(HOOK.parent))[0], "ask")
+
+    def test_a_listing_flag_does_not_hide_a_branch_change(self):
+        for cmd in ("git branch -d -v slice/x", "git branch -v -d slice/x", "git branch -vd slice/x", "git branch -dr origin/x",
+                    "git branch -r --delete origin/x", "git branch -v --del slice/x", "git branch -v -m old new",
+                    "git branch -v -f slice/x main", "git branch -a --set-upstream-to=origin/x"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(guard.classify(cmd, str(HOOK.parent))[0], "ask")
+        self.assertEqual(guard.classify("git branch -v -D slice/x")[0], "deny")
+
+    def test_gh_repo_option_does_not_hide_the_subcommand(self):
+        self.assertEqual(guard.classify("gh -R o/r release create v1")[0], "ask")
+        self.assertEqual(guard.classify("gh pr -R o/r close 7")[0], "ask")
+        self.assertIsNone(guard.classify("gh -R o/r pr view 7")[0])
+
+    def test_listing_branches_does_not_ask(self):
+        for cmd in ("git branch -a", "git branch -vv", "git branch --list 'slice/*'", "git branch --merged main",
+                    "git branch -a --sort=-committerdate", "git branch -r --format '%(refname)'", "git branch --contains HEAD"):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(guard.classify(cmd, str(HOOK.parent))[0])
+
+    def test_checking_the_merge_does_not_ask(self):
+        for cmd in ("gh pr view 7 --json state,headRefOid", "git rev-parse slice/0004-x",
+                    "git merge-base --is-ancestor slice/0004-x main", "cd ../app-worktrees/0004-x && git status --short"):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(guard.classify(cmd, str(HOOK.parent))[0])
+
+
 class HookContractTest(unittest.TestCase):
     def run_hook(self, payload):
         out = subprocess.run([sys.executable, "-I", str(HOOK)], input=json.dumps(payload),
@@ -151,6 +188,14 @@ class DocsOnlyCommitTest(unittest.TestCase):
         sh(self.repo, "git", "commit", "-q", "-am", "code")
         self.assertEqual(self.decide("git push origin main")[0], "ask")
 
+    def test_deleting_a_remote_branch_asks_even_when_only_docs_are_unpushed(self):
+        self.write("docs/spec.md", "spec\n")
+        sh(self.repo, "git", "add", "-A")
+        sh(self.repo, "git", "commit", "-q", "-m", "docs")
+        for cmd in ("git push origin --delete slice/0004-x", "git push origin :slice/0004-x"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.decide(cmd)[0], "ask")
+
     def test_merge_and_pr_follow_the_branch_contents(self):
         sh(self.repo, "git", "checkout", "-q", "-b", "docs-branch")
         self.write("docs/spec.md", "spec\n")
@@ -171,6 +216,16 @@ class DocsOnlyCommitTest(unittest.TestCase):
         try:
             guard.files_pr_merge = lambda cwd, args, ctx: {"docs/a.md"}
             self.assertEqual(self.decide("gh pr merge 12 --squash")[0], "allow")
+            for flag in ("--delete-branch", "--delete-branch=true", "-d", "-sd"):
+                with self.subTest(flag=flag):
+                    decision, reason = self.decide(f"gh pr merge 12 --squash {flag}")
+                    self.assertEqual(decision, "ask")
+                    self.assertIn("deletes", reason)
+            # With another repository named, the local files say nothing about what the PR carries.
+            for cmd in ("gh pr -R o/r merge 12 -d", "gh -R o/r pr merge 12", "gh --repo o/r pr merge 12", "gh pr --repo=o/r merge 12",
+                        "gh pr -Ro/r merge 12", "gh pr merge 12 -R o/r", "gh pr merge --repo=o/r 12", "gh pr -R o/r create --fill"):
+                with self.subTest(cmd=cmd):
+                    self.assertEqual(self.decide(cmd)[0], "ask")
             guard.files_pr_merge = lambda cwd, args, ctx: {"docs/a.md", "src/app.py"}
             self.assertEqual(self.decide("gh pr merge 12 --squash")[0], "ask")
             guard.files_pr_merge = lambda cwd, args, ctx: None
