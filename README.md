@@ -41,7 +41,8 @@ flowchart TD
     end
 
     CQ -- CHANGES REQUESTED --> ENG
-    CQ -- APPROVED --> TL2
+    CQ -- APPROVED --> JB[judge agent, in its own context<br/>grades the build once, advisory]
+    JB --> TL2
 
     subgraph signoff [Sign-off]
         TL2[orchestrator<br/>checks slice against analysis, ADR and CI<br/>writes docs/changes/NNNN-slug.md per slice]
@@ -53,12 +54,12 @@ flowchart TD
     PB -. read before implementing .-> ENG
 ```
 
-Every finished slice gets one completion check, then the orchestrator's sign-off, then you. Docs and specs are committed, pushed and merged without asking; every commit, push, PR or merge that carries code waits for your confirmation (`shared/GIT.md`).
+The `judge` also reads the spec and the plan before you approve them. Every finished slice gets one completion check, one `judge` read, then the orchestrator's sign-off, then you. Docs and specs are committed, pushed and merged without asking; every commit, push, PR or merge that carries code waits for your confirmation (`shared/GIT.md`).
 
 The harness follows Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) playbook (see `shared/HARNESS-DESIGN.md`):
 - One main agent uses skills instead of a fixed team of specialist subagents. Only the reviews that must not see how the work was made stay agents.
 - Briefs give the goal, the reason and the completion criteria, not the steps.
-- Work is checked once, at the end.
+- Work is checked once, at the end. The advisory `judge` before each gate is the one exception.
 - Effort comes from the effort setting, not from emphasis in the prompts.
 
 Your gates and git approvals stay as they are.
@@ -104,7 +105,7 @@ You need [Claude Code](https://claude.com/claude-code) and git.
 ## Use
 
 - Start every session as the orchestrator, from the project root: `claude --agent orchestrator`. It has to be the main session, because a subagent cannot launch other agents or talk to you.
-- It does the work itself with the skills. It dispatches `qa` for the completion check, `security-reviewer` when the slice touches security, and `judge` when an isolated rubric-based read is worth it. When no ADR records the architecture, it runs the `software-architect` interview with you, one question at a time.
+- It does the work itself with the skills. It dispatches `qa` for the completion check, `security-reviewer` when the slice touches security, and `judge` before every gate of a slice, on the spec, the plan and the finished build. When no ADR records the architecture, it runs the `software-architect` interview with you, one question at a time.
 
 ## Getting started in a project
 
@@ -120,7 +121,8 @@ A new session keeps no memory. It resumes from the repository: `docs/analysis/`,
 ## Gates, loops and the ledger
 
 - `shared/TASK-SIZING.md`: whether a task needs a spec and a slice at all. It sizes each request into the direct, fast-track or full-slice track, and says what each one skips and when to escalate.
-- `shared/GATES.md`: the four gates where you decide, which tracks skip which gates, the high-risk points that need their own approval, what no gate authorizes, and the optional, advisory `judge`.
+- `shared/GATES.md`: the four gates where you decide, which tracks skip which gates, the high-risk points that need their own approval, what no gate authorizes, and the advisory `judge` that reads every slice before each gate.
+- `shared/JUDGE-RUBRICS.md`: the fixed rubrics the `judge` uses for a spec, a plan and a build.
 - `shared/LOOPS.md`: one completion check per finished slice, at most two attempts, then an escalation report. A test is never weakened to pass.
 - `shared/HARNESS-DESIGN.md`: how the harness gives structure without getting in Claude's way. It covers goals over steps, checking once at the end, effort, skills over specialist subagents, budgets, problem reports, and re-auditing the harness (`/doctor prompt-audit`) after a model upgrade.
 - `shared/SLICES-AND-WORKTREES.md`: parallel slices (at most 3 waiting for your push), the ledger, and the commit message format.

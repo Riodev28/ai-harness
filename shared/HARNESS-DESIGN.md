@@ -16,6 +16,7 @@ Each rule below adds structure only where it still pays for itself. Newer models
 - **Check finished work once, against clear completion criteria.** For a slice, the criteria are the spec's acceptance criteria, the author's quality gate and [RATCHET.md](RATCHET.md). `qa` runs this check after the build is done, not after each phase.
 - **Send specific failures back, and limit retries** (see [LOOPS.md](LOOPS.md)).
 - **Don't add verification rituals.** No "double-check your work", no reviewer after each phase or tool call, and no re-running checks CI already ran. Each of these raised cost in the playbook's tests and added no accuracy.
+- **One exception, chosen by the user:** the advisory `judge` reads every slice's spec, plan and finished build before the user's gate (see [GATES.md](GATES.md)). The user wants an independent read before each decision and accepts the cost. It runs once per artifact and looks only at what `qa` and the tests can't check, so it doesn't open the door to other per-phase reviews. Use the evals to see what it costs and catches.
 - **Don't script reasoning.** Don't ask an agent to think out loud, brainstorm in tags or write its reasoning before acting. The model's built-in thinking already does this. Ask for artifacts the reviewer needs instead (a design note in the hand-off, the evidence for a score).
 
 ## Effort

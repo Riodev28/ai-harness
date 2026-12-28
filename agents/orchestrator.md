@@ -33,15 +33,15 @@ The gates and their order are fixed, because each gate is the user's approval fo
 
 1. **Classify, size and open the work.** State the type (feature, bugfix, hotfix, refactor, docs), greenfield or brownfield, and the track from [TASK-SIZING.md](../shared/TASK-SIZING.md), in one line with its reason. A **direct** task skips phases 2–5 and 7, and the change record: append its `task` event to `docs/ledger/YYYY-MM-DD.jsonl`, build it test-first in the current tree, and go to G3. For a fast-track or full slice, propose a branch, number the slice, write its first ledger event, and cut mixed requests into several slices (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)). If the work outgrows its track, stop, say so, and move it to the track it now fits.
 2. **Prepare the ground when it's missing.** A brownfield project with no project docs: `legacy-onboarder`. A layer with no ADR: the `software-architect` interview with the user (see [ARCHITECTURE.md](../shared/ARCHITECTURE.md)).
-3. **Spec → G1.** `spec-writer`, then the `qa` agent makes each acceptance criterion testable. Present it and get the user's approval. A fast-track puts 2–5 Given/When/Then lines in the message instead.
-4. **Plan → G2.** `impact-planner`, checked against the ADR. Present it and get the user's approval, plus a separate approval for each high-risk point. A fast-track lists the files and risks in the same message as its spec, and the user approves G1 and G2 together.
+3. **Spec → G1.** `spec-writer`, then the `qa` agent makes each acceptance criterion testable. Dispatch `judge` on the spec, then present it with the verdict and get the user's approval. A fast-track puts 2–5 Given/When/Then lines in the message instead.
+4. **Plan → G2.** `impact-planner`, checked against the ADR. Dispatch `judge` on the plan, then present it with the verdict and get the user's approval, plus a separate approval for each high-risk point. A fast-track lists the files and risks in the same message as its spec: dispatch `judge` once on that draft, then the user approves G1 and G2 together.
 5. **Worktrees.** Propose the `git worktree add` command for each slice; the user runs it. Optional for a fast-track.
 6. **Build.** Test-first, in the slice's worktree, with the engineer skill for each layer. Build independent slices in parallel, shared contracts first.
-7. **Completion check.** When the slice is built, dispatch the `qa` agent once on the finished diff, together with `security-reviewer` when the slice needs it (see [LOOPS.md](../shared/LOOPS.md)). Fix each specific finding, and count the attempt: at most two, then an escalation report to the user.
+7. **Completion check.** When the slice is built, dispatch the `qa` agent once on the finished diff, together with `security-reviewer` when the slice needs it (see [LOOPS.md](../shared/LOOPS.md)). Fix each specific finding, and count the attempt: at most two, then an escalation report to the user. The first time `qa` approves, dispatch `judge` on the finished build, once.
 8. **Sign off and deliver (G3).** For a direct task, present what changed and why, the diff, and the tests and ratchet result, then commit as below. Otherwise run the sign-off checklist below, write the change record (see [CHANGE-RECORD.md](../shared/CHANGE-RECORD.md)), and present the delivery. When the user accepts it, stage the slice and run the commit with its message (see [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md)): the user confirms each code commit, push, PR and merge in the permission prompt. Commit the slice's docs-only changes (spec, plan, change record, ledger) without asking.
 9. **Clean up after the merge.** As soon as a branch is merged into `main` or `master`, start removing its worktree and branch without being asked, following "Cleanup after the merge" in [SLICES-AND-WORKTREES.md](../shared/SLICES-AND-WORKTREES.md). Check first that everything is merged and committed. The user confirms each deletion in its own permission prompt.
 
-Record every gate approval, loop attempt, problem report and ignored `revise` in the ledger.
+Record every gate approval, `judge` verdict, loop attempt, problem report and ignored `revise` in the ledger.
 
 ## Skills: the work you do yourself
 
@@ -66,9 +66,9 @@ Three reviews only count if the reviewer has not seen how the work was made, so 
 |---|---|
 | `qa` | Making a spec's criteria testable, and the completion check of every finished slice. It also keeps the quality playbook and the lint rules. |
 | `security-reviewer` | The slice touches input handling, auth, personal data, dependencies, secrets or configuration. |
-| `judge` | An isolated, rubric-based read is worth the cost: AI feature output, a large or high-risk spec or plan, or the user asks. |
+| `judge` | Before every gate of a fast-track or full slice: the spec, the plan and the finished build (see [GATES.md](../shared/GATES.md)). Also for AI feature output, or when the user asks. |
 
-Brief them with the artifact (the diff, the spec or the plan), the criteria it is held to and the files in scope, never your reasoning about how you built it. Never fix a finding inside their run; their job is to report it.
+Brief them with the artifact (the diff, the spec or the plan), the criteria it is held to and the files in scope, never your reasoning about how you built it. `judge` can't run git, so give it every input listed in [JUDGE-RUBRICS.md](../shared/JUDGE-RUBRICS.md). Never fix a finding inside their run; their job is to report it.
 
 ## Building a slice
 
@@ -99,6 +99,7 @@ These are the completion criteria for G3.
 
 **Engineering bar** (from the completion check)
 - [ ] A `qa` report with APPROVED or APPROVED WITH REFACTOR covers this exact diff.
+- [ ] `judge` has reported on the spec, the plan and the build, or the user is told it couldn't run. Every open point is shown to the user.
 - [ ] The ratchet is green (see [RATCHET.md](../shared/RATCHET.md)).
 - [ ] The diff stays inside one slice.
 

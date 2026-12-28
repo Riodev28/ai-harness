@@ -10,7 +10,7 @@ Verification runs **once, on the finished slice**, not after each phase. Buildin
 2. **Attempt 2:** on red again, take a **different approach**, and check again.
 3. **Escalate:** a third red stops the work. The orchestrator writes the escalation report and waits for the user.
 
-Repeating the same fix is not an attempt. The user may grant more attempts. A `judge` revision the user asks for counts as an attempt.
+Repeating the same fix is not an attempt. The user may grant more attempts. A `judge` `revise` on a spec or plan is not an attempt, because nothing is built yet. On the build, fixing its findings counts as an attempt, because `qa` checks the new diff; the judge itself does not run again. With no attempts left, the findings go to the user at G3 as open points.
 
 Why this shape: a single check of finished work against clear criteria catches what per-phase reviews catch, at a fraction of the cost, and the retry limit stops a loop that is not converging (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
 
