@@ -113,7 +113,7 @@ You need [Claude Code](https://claude.com/claude-code) and git.
 3. **G1:** approve the functional analysis. If no ADR records the architecture, the `software-architect` interview runs first.
 4. **G2:** approve the plan. The orchestrator proposes the `git worktree add` command for each slice, and you run it. From here each slice is built test-first in its own worktree.
 5. **G3:** review the delivery. The orchestrator runs the commit, and you confirm it in the permission prompt; each code push, PR and merge asks again.
-6. Close the slice: remove its worktree and branch.
+6. **After the merge:** the orchestrator starts removing the slice's worktree and branch, and you confirm each deletion in the permission prompt. It keeps everything if any work is unmerged or uncommitted. If your settings deny `git worktree remove` or `git branch -d`, it gives you the commands instead.
 
 A new session keeps no memory. It resumes from the repository: `docs/analysis/`, `docs/changes/`, the ledger in `docs/ledger/`, and the git state. Before you exit, ask the orchestrator to save the slice's state in the ledger.
 

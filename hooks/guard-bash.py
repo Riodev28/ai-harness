@@ -59,6 +59,9 @@ GIT_LISTING = {
     "config": {"--get", "--list", "-l", "--get-all", "--get-regexp"},
 }
 BARE_IS_LISTING = {"branch", "tag", "remote"}
+# Flags that only shape a branch listing. Any other flag makes `git branch` ask.
+BRANCH_DISPLAY = {"--sort", "--format", "--points-at", "--no-contains", "--column", "--no-column", "--color", "--no-color",
+                  "--abbrev", "--no-abbrev", "--ignore-case", "-i", "--verbose", "-q", "--quiet"}
 GIT_DENY = [
     (r"\bpush\b.*(\s--force\b|\s-f\b|\s--force-with-lease\b|\s\+\S)", "force-push rewrites remote history"),
     (r"\breset\b.*--hard\b", "reset --hard discards work"),
@@ -277,6 +280,18 @@ def git_subcommand(tokens):
     return (tokens[i], tokens[i + 1:], chdir) if i < len(tokens) else (None, [], chdir)
 
 
+def without_repo_option(tokens):
+    """Drop gh's -R/--repo, which it accepts anywhere, so the subcommand is always at tokens[1:]."""
+    kept, i = [], 0
+    while i < len(tokens):
+        if tokens[i] in {"-R", "--repo"}:
+            i += 1
+        elif not tokens[i].startswith(("-R", "--repo=")):
+            kept.append(tokens[i])
+        i += 1
+    return kept
+
+
 def git_is_read_only(sub, args):
     if sub is None or sub in GIT_READ_ONLY:
         return True
@@ -284,6 +299,8 @@ def git_is_read_only(sub, args):
         return False
     if not args:
         return sub in BARE_IS_LISTING
+    if sub == "branch" and any(a.startswith("-") and a.split("=", 1)[0] not in GIT_LISTING[sub] | BRANCH_DISPLAY for a in args):
+        return False  # -d, -m or -f still changes a branch when -v or -r is there too
     return any(a in GIT_LISTING[sub] for a in args)
 
 
@@ -324,7 +341,10 @@ def classify(command, cwd=None):
             tokens = strip_prefix(seg.split())
         if not tokens:
             continue
-        name = tokens[0].rsplit("/", 1)[-1]
+        name, other_repo = tokens[0].rsplit("/", 1)[-1], False
+        if name == "gh":
+            given, tokens = tokens, without_repo_option(tokens)
+            other_repo = tokens != given
         if name == "cd":
             here = os.path.normpath(os.path.join(here, os.path.expanduser(tokens[1]))) if here and len(tokens) > 1 else None
             continue
@@ -345,7 +365,12 @@ def classify(command, cwd=None):
                                            "approve only if you asked for this exact command (GIT.md).")
         elif name == "gh" and tokens[1:3] in (["pr", "create"], ["pr", "merge"]):
             finder = files_pr_create if tokens[2] == "create" else files_pr_merge
-            decision, reason = judge_files(f"gh pr {tokens[2]}", finder(here, tokens[3:], ctx))
+            if tokens[2] == "merge" and any(re.match(r"--delete-branch\b|-[a-zA-Z]*d", a) for a in tokens[3:]):
+                decision, reason = "ask", ("gh pr merge: this also deletes the local and remote branch without their own "
+                                           "confirmation. Merge without that flag, then clean up (SLICES-AND-WORKTREES.md).")
+            else:
+                # The files are read from this repository, so they can't vouch for a PR in another one.
+                decision, reason = judge_files(f"gh pr {tokens[2]}", None if other_repo else finder(here, tokens[3:], ctx))
         else:
             line = " ".join([name] + tokens[1:])
             hit = next((why for pattern, why in ASK_PATTERNS if re.search(pattern, line)), None)

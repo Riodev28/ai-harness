@@ -22,11 +22,12 @@ At G3 the orchestrator stages the slice, then runs the `git commit` with the pro
 
 - **Read-only git runs freely:** `status`, `diff`, `log`, `show`, `blame`, `branch --list`, `worktree list`.
 - **Other state-changing git asks first:** `pull`, `fetch`, `rebase`, `reset`, `checkout`, `switch`, `restore`, `stash`, `tag`, `cherry-pick`, `revert`, branch create or delete, and `worktree add`.
+- **Deleting a merged worktree or branch asks every time.** The orchestrator starts this cleanup after a merge, and each `git worktree remove`, `git branch -d` and `git push origin --delete` needs its own confirmation. `gh pr merge` never gets `--delete-branch` or `-d` (see [SLICES-AND-WORKTREES.md](SLICES-AND-WORKTREES.md)).
 - **To show a test fails on the old code, don't stash, check out or restore files.** Run the new test before you write the fix, and keep its failing output. If the fix is already written, read the old version with `git show HEAD:<file>` (read-only) into a temporary copy outside the repository. Why: `stash`, `checkout --` and `restore` change the working tree, so each one needs the user's approval and stalls an unattended run.
-- **Never, from an agent:** force-push, `reset --hard`, `clean -f`, `branch -D`, history rewrites and reflog or object pruning. The user runs them outside the session.
+- **Never, from an agent:** force-push, `reset --hard`, `clean -f`, `branch -D`, `worktree remove --force`, history rewrites and reflog or object pruning. The user runs them outside the session.
 
 ## Enforcement
 
 `hooks/guard-bash.py` applies these rules to every Bash command (`install.sh` registers it). It reads the real file list from git: the staged files for a commit, the unpushed commits for a push, the branch diff for a merge or a PR, and `gh pr diff` for a PR merge. When it can't tell which files a command carries, or the command is chained with anything other than read-only git or `cd`, it asks.
 
-Permission `deny` rules in your settings win over the hook. For docs-only commits to run, your settings must not deny `git add`, `git commit`, `git push` or `git merge`.
+Permission `deny` rules in your settings win over the hook. For docs-only commits to run, your settings must not deny `git add`, `git commit`, `git push` or `git merge`. For the cleanup prompts to appear, they must not deny `git worktree remove` or `git branch -d`.
