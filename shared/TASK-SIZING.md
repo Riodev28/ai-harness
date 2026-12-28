@@ -30,6 +30,7 @@ The numbers are estimates you make before the work starts. Estimate from the cod
 | Gates | G3 only | G1 + G2 together, then G3 | G1, G2, G3 |
 | Slice number, worktree | no; work in the current tree | slice number; worktree optional | both |
 | Completion check (`qa`) | none: tests, the ratchet and the user's read at G3 | once | once |
+| `judge` (see [GATES.md](GATES.md)) | none | twice: spec + plan, then build | three times: spec, plan, build |
 | `security-reviewer` | when the change touches input handling, auth, personal data, secrets or configuration | same | same |
 | Change record | none; the commit message is the record | yes | yes |
 | Ledger | one `task` event | slice events | slice events |

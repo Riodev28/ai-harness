@@ -93,11 +93,12 @@ The **ledger** records every change an agent makes, one JSON line per event, in 
 ```json
 {"event":"change","slice":"0012-booking-voucher","phase":"tdd","files":["src/booking.ts"]}
 {"event":"gate","gate":"G2","slice":"0012-booking-voucher","approved_by":"<user>"}
+{"event":"judge","slice":"0012-booking-voucher","artifact":"spec|plan|spec+plan|build","rubric":1,"verdict":"pass|revise","open":"<points left open>"}
 {"event":"task","track":"direct","summary":"fix typo in checkout error message","files":["src/checkout.ts"],"approved_by":"<user>"}
 {"event":"problem","slice":"0012-booking-voucher","kind":"missing-file|bad-credential|tool-failure|spec-conflict","detail":"<what broke and where>"}
 ```
 
-Engineers append their own events. The orchestrator records the gates, and any `revise` the user proceeded past. Any agent appends a `problem` event when the task or the environment is broken, instead of working around it (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
+Engineers append their own events. The orchestrator records the gates, each `judge` verdict, and any `revise` the user proceeded past. Any agent appends a `problem` event when the task or the environment is broken, instead of working around it (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
 
 ## Commit message
 

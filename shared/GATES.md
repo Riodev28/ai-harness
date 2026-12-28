@@ -42,13 +42,23 @@ These need their own approval. Approving the plan in general does not cover them
 
 ## Judge recommendation
 
-The [judge](../agents/judge.md) agent is an optional, isolated read of a spec, plan or diff against a versioned rubric. The orchestrator calls it when that read is worth the cost: AI feature output that tests can't grade, a large or high-risk spec or plan, or when the user asks. It is not a step before every gate, because a review that repeats what the gate's own checks cover adds cost and no accuracy (see [HARNESS-DESIGN.md](HARNESS-DESIGN.md)).
+Every slice gets an isolated read by the [judge](../agents/judge.md) agent before each gate, against the fixed rubrics in [JUDGE-RUBRICS.md](JUDGE-RUBRICS.md). The user chose this for every slice: the main session wrote the spec, the plan and the build, so it can't see its own blind spots.
 
-- **Deterministic checks come first** (tests, coverage, ratchet). The judge assesses only what code cannot check.
-- **The judge is advisory.** It recommends `pass` or `revise` and never approves, rejects or blocks a gate. When the user proceeds past a `revise`, the orchestrator notes it in the ledger.
-- **It runs read-only, in an isolated context.** It receives the artifact and the rubric, never the producing agent's reasoning.
-- **Every criterion cites `file:line`.** No evidence means no `pass`.
-- **A judge-driven revision counts as a loop attempt** (see [LOOPS.md](LOOPS.md)).
+| Track | The judge runs on |
+|---|---|
+| **Full slice** | The spec before G1, the plan before G2, and the finished build before G3 |
+| **Fast-track** | The short spec and plan together before G1 + G2, and the finished build before G3 |
+| **Direct** | Nothing: it is not a slice |
+
+- **No verdict, no gate.** The orchestrator doesn't present a slice's gate as ready until the judge has reported on that artifact. If the judge can't run, say so at the gate and let the user decide.
+- **Deterministic checks come first.** On the build, the judge runs only after the tests and the ratchet are green and `qa` has approved. It assesses only what those can't check.
+- **The judge is advisory.** It recommends `pass` or `revise` and never approves, rejects or blocks a gate. On `revise`, the orchestrator fixes what it agrees with, then shows the user the verdict, what was fixed and what is still open. When the user proceeds past an open point, note it in the ledger.
+- **It runs once per artifact.** It runs again only when the user asks, also after its findings are fixed. A scope change that brings G1 or G2 back is new material: the judge reads the changed part before that gate. When a fix changes the build, `qa` checks the new diff (see [LOOPS.md](LOOPS.md)).
+- **It runs read-only, in an isolated context.** It receives the inputs listed in [JUDGE-RUBRICS.md](JUDGE-RUBRICS.md), never the producing agent's reasoning.
+- **Every criterion cites `file:line`,** or quotes the message. No evidence means no `pass`.
+- **Each verdict goes in the ledger:** `{"event":"judge","slice":"0012-booking-voucher","artifact":"spec|plan|spec+plan|build","rubric":1,"verdict":"pass|revise","open":"<points left open>"}`.
+
+The user can also ask for the judge at any other time, for example to grade a feature's AI output against a rubric of its own.
 
 ## Scope change
 

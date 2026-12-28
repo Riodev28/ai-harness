@@ -4,3 +4,10 @@
 {"event":"loop","slice":"0004-merge-cleanup","loop":"completion-check","attempt":2,"verdict":"CHANGES REQUESTED","findings":"1 major (gh -R before the subcommand skips the prompt), 1 minor","next":"the user authorized a third round"}
 {"event":"loop","slice":"0004-merge-cleanup","loop":"completion-check","attempt":3,"verdict":"CHANGES REQUESTED","findings":"2 minor, both older than the slice; proposed for slice 0005"}
 {"event":"gate","slice":"0004-merge-cleanup","gate":"G3","summary":"accepted with 2 minor guard gaps moved to slice 0005","approved_by":"Riodev"}
+{"event":"gate","slice":"0006-mandatory-judge","gate":"G1+G2","track":"fast-track","summary":"judge runs on the spec, the plan and the finished build of every slice, with fixed rubrics; still advisory","approved_by":"Riodev"}
+{"event":"loop","slice":"0006-mandatory-judge","loop":"completion-check","attempt":1,"verdict":"CHANGES REQUESTED","findings":"2 major (judge inputs incomplete, HARNESS-DESIGN.md contradicts the rule), 6 minor"}
+{"event":"gate","slice":"0006-mandatory-judge","gate":"G2","summary":"scope change: HARNESS-DESIGN.md and SLICES-AND-WORKTREES.md added; stays a fast-track although it is over the size limit","approved_by":"Riodev"}
+{"event":"loop","slice":"0006-mandatory-judge","loop":"completion-check","attempt":2,"verdict":"APPROVED","findings":"1 optional polish"}
+{"event":"judge","slice":"0006-mandatory-judge","artifact":"build","rubric":1,"verdict":"revise","open":"none: the user authorized fixing both failed criteria and 3 smaller points, with a third qa check"}
+{"event":"loop","slice":"0006-mandatory-judge","loop":"completion-check","attempt":3,"verdict":"CHANGES REQUESTED","findings":"1 minor: raise the rubric version; fixed afterwards, qa said it needs no re-check"}
+{"event":"gate","slice":"0006-mandatory-judge","gate":"G3","approved_by":"Riodev"}
